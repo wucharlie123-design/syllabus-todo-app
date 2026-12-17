@@ -1,0 +1,227 @@
+[
+  {
+    "id": "dev-city",
+    "split": "development",
+    "image": "images/dev-city.png",
+    "sha256": "d22fbf92836305f3e258d49dee345e412b3517c9a7d28c272dc0a8b5609c9064",
+    "expected": {
+      "title": "城市攝影講座",
+      "date": "2026-11-23",
+      "start_time": "19:00",
+      "end_time": "20:00",
+      "location": "市民活動中心201室"
+    }
+  },
+  {
+    "id": "dev-music",
+    "split": "development",
+    "image": "images/dev-music.png",
+    "sha256": "752432db11231d2883d19f6f26eae4882410aa55f3ab41cc2073c6c54ef02e5a",
+    "expected": {
+      "title": "社區音樂會",
+      "date": "2026-12-05",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "location": "文化中心音樂廳"
+    }
+  },
+  {
+    "id": "dev-art",
+    "split": "development",
+    "image": "images/dev-art.png",
+    "sha256": "96d01e7296caebe950bf78e97e81a579106285694b1721d62100ca0543c81f17",
+    "expected": {
+      "title": "水彩工作坊",
+      "date": "2026-12-06",
+      "start_time": "09:00",
+      "end_time": "11:00",
+      "location": "藝術教室302室"
+    },
+    "supersedes_invalid_font_render": true
+  },
+  {
+    "id": "dev-english",
+    "split": "development",
+    "image": "images/dev-english.png",
+    "sha256": "e9b5cfaee4ecc26ce17c62f38ed54b38f38667ba965a75f8f34b5b19a3761d1d",
+    "expected": {
+      "title": "Photography Workshop",
+      "date": "2026-12-07",
+      "start_time": "10:30",
+      "end_time": "12:00",
+      "location": "Room 201"
+    }
+  },
+  {
+    "id": "test-book",
+    "split": "diagnostic_reused",
+    "image": "images/test-book.png",
+    "sha256": "f607df28355426daf9b96858d5c70e6fdf6e5cc2fc23cf845731e0345ff67454",
+    "expected": {
+      "title": "週末讀書會",
+      "date": "2026-12-12",
+      "start_time": "10:00",
+      "end_time": "11:30",
+      "location": "市立圖書館研習室"
+    }
+  },
+  {
+    "id": "test-career",
+    "split": "diagnostic_reused",
+    "image": "images/test-career.png",
+    "sha256": "823966be68dfce47225b44cf7c38c457b41c3e185bc4cede7c84d4633162d236",
+    "expected": {
+      "title": "職涯探索講座",
+      "date": "2026-12-13",
+      "start_time": "13:30",
+      "end_time": "15:00",
+      "location": "青年中心101室"
+    },
+    "supersedes_invalid_font_render": true
+  },
+  {
+    "id": "test-exhibition",
+    "split": "diagnostic_reused",
+    "image": "images/test-exhibition.png",
+    "sha256": "24799a0e3e3215b2595819ed3232675fb8c2408f39a6a512a8ed2cdc6b926f39",
+    "expected": {
+      "title": "秋季藝術展覽",
+      "date": "2026-12-14",
+      "start_time": "09:00",
+      "end_time": "17:00",
+      "location": "文化園區展覽館"
+    }
+  },
+  {
+    "id": "test-environment",
+    "split": "diagnostic_reused",
+    "image": "images/test-environment.png",
+    "sha256": "8fbe6d6703d5d7bcffa240d3c733dd005c18e2a227c83021620d9b78dfe2971c",
+    "expected": {
+      "title": "環境保護工作坊",
+      "date": "2026-12-15",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "location": "社區活動中心"
+    }
+  },
+  {
+    "id": "test-english",
+    "split": "diagnostic_reused",
+    "image": "images/test-english.png",
+    "sha256": "596fe1d14edba3da58285f1142798ab2ddf541a416500452ca09efb0d613428f",
+    "expected": {
+      "title": "Community Meetup",
+      "date": "2026-12-16",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "location": "City Hall Room 305"
+    }
+  },
+  {
+    "id": "test-small",
+    "split": "diagnostic_reused",
+    "image": "images/test-small.png",
+    "sha256": "aaffa32a080a5fa16e5d00e89c705f35d15c41ca52054a505974d1ed1e47860d",
+    "expected": {
+      "title": "健康生活講座",
+      "date": "2026-12-17",
+      "start_time": "15:00",
+      "end_time": "16:00",
+      "location": "市民講堂"
+    }
+  },
+  {
+    "id": "dev-city-crop",
+    "split": "development",
+    "image": "images/dev-city-crop.png",
+    "sha256": "d550c41f205c5b497ce36f8aea3229a513bbde4453f433e8ba68be01959a5f6d",
+    "expected": {
+      "title": "城市攝影講座",
+      "date": "2026-11-23",
+      "start_time": "19:00",
+      "end_time": "20:00",
+      "location": "市民活動中心201室"
+    }
+  },
+  {
+    "id": "hold2-family",
+    "split": "held_out_synthetic_2",
+    "image": "images/hold2-family.png",
+    "sha256": "555708781768f9eaf7e1416d490345aed345b35a1626404abf3003005d3bb857",
+    "expected": {
+      "title": "親子科學工作坊",
+      "date": "2026-12-18",
+      "start_time": "10:00",
+      "end_time": "12:00",
+      "location": "市民活動中心科學教室"
+    }
+  },
+  {
+    "id": "hold2-film",
+    "split": "held_out_synthetic_2",
+    "image": "images/hold2-film.png",
+    "sha256": "40df5e08a255e498a36bd97e259e4bb92a8d44b3ffcaa2e2cb9aea14bd48ba9d",
+    "expected": {
+      "title": "世界電影分享會",
+      "date": "2026-12-19",
+      "start_time": "18:30",
+      "end_time": "20:30",
+      "location": "文化中心視聽室"
+    },
+    "supersedes_invalid_font_render": true
+  },
+  {
+    "id": "hold2-startup",
+    "split": "held_out_synthetic_2",
+    "image": "images/hold2-startup.png",
+    "sha256": "cf1749f6b55d88eedaa37a80565e87e763bf2486fdd88e381473729d64569e35",
+    "expected": {
+      "title": "創業經驗講座",
+      "date": "2026-12-20",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "location": "青年創業基地"
+    }
+  },
+  {
+    "id": "hold2-outdoor",
+    "split": "held_out_synthetic_2",
+    "image": "images/hold2-outdoor.png",
+    "sha256": "2ef4f99fe538e5d3528905e3d5084ec0f26a25891c9c54c60aea9bdbba0580d1",
+    "expected": {
+      "title": "週末戶外音樂會",
+      "date": "2026-12-21",
+      "start_time": "15:00",
+      "end_time": "17:00",
+      "location": "中央公園音樂台"
+    }
+  },
+  {
+    "id": "hold2-design",
+    "split": "held_out_synthetic_2",
+    "image": "images/hold2-design.png",
+    "sha256": "8a87a8ac5d8e29a1e216f42ca0eba662f53840b204d0a48815ed7db44c23eaf2",
+    "expected": {
+      "title": "Design Thinking Workshop",
+      "date": "2026-12-22",
+      "start_time": "09:30",
+      "end_time": "11:30",
+      "location": "Innovation Hall"
+    }
+  },
+  {
+    "id": "hold2-culture",
+    "split": "held_out_synthetic_2",
+    "image": "images/hold2-culture.png",
+    "sha256": "3316622e0cb5a4917f88706bf356fea55d23a678443dd56f0effa9c2a13394c3",
+    "expected": {
+      "title": "地方文化特展",
+      "date": "2026-12-23",
+      "start_time": "09:00",
+      "end_time": "18:00",
+      "location": "歷史文化館展覽室"
+    },
+    "supersedes_invalid_font_render": true
+  }
+]

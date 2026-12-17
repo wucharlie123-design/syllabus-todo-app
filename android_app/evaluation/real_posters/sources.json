@@ -1,0 +1,50 @@
+[
+  {
+    "id": "ntue-ai",
+    "url": "https://cge.ntue.edu.tw/var/file/6/1006/img/737/265780129.jpg",
+    "download_ok": true,
+    "bytes": 653302,
+    "sha256": "86964a4bdfd7389ce5094f02faf88afc33f1557cd08e4002c2e4dc4710fab62a",
+    "magic": "ffd8ffe15ebc687474703a2f"
+  },
+  {
+    "id": "ncyu-ethics",
+    "url": "https://website.ncyu.edu.tw/rdo/ServerFile/Get/0886f93d-5595-462c-8286-ad8250233e12?nodeId=14677&sId=246182",
+    "download_ok": true,
+    "bytes": 696660,
+    "sha256": "d10ed02703e4658760c0441384e2275219a6efcc82f8cb62bffe94622e3fd1ae",
+    "magic": "255044462d312e370a0a3420"
+  },
+  {
+    "id": "ncyu-translation",
+    "url": "https://website.ncyu.edu.tw/rdo/ServerFile/Get/b126bd6a-9d0f-4a74-a127-070ac86f1e51?nodeId=14677&sId=247311",
+    "download_ok": true,
+    "bytes": 3256527,
+    "sha256": "f9eb9925c6bd5d09296dae4b2f6b462a93eba823222a9a3a48d713a97e8da30a",
+    "magic": "255044462d312e340d25e2e3"
+  },
+  {
+    "id": "yuntech-workshop",
+    "url": "https://webapp.yuntech.edu.tw/idssweb/Forms/TCX/CampusBulletin/SSOAttachment?attachId=0000000000961157",
+    "download_ok": true,
+    "bytes": 1005812,
+    "sha256": "1d66464229962eb20a5a80c97ed8ed139a5a9e77fa062899e390ce3cb8d94a58",
+    "magic": "255044462d312e340d25a6e9"
+  },
+  {
+    "id": "nknu-emi",
+    "url": "https://sso.nknu.edu.tw/News/AttachedFile.aspx?cEncrptedFilePath=Mk1SdlJGbmJPcGRaSStqUEdHU2tyckNxZVkxR3VQcXhXNDhkYUl5VTg4dnJXaElNTUNrRGswTHgxN3dFN3pCeVY1L3pzS3VZaDZBcy9NRElGMkVMSXRjTnE3VFpUYm1CS1pFbW1WZXhQaTg0RGhqYjlEbTRWay9UaEp4dm5hK2E3WXhaS1poTTNYR2RxcWRZeWhhWlJURGJoNzN6cjloaCtQaTdnZVlNUWFNMDlnYXZ0RXhrZ2l1OVVIVjBHN01R&inline=1",
+    "download_ok": true,
+    "bytes": 650639,
+    "sha256": "1d4b79b5fc27c9b4486ff312c441bed13afd16d14ef70e8144bbd9f977fc1f5d",
+    "magic": "255044462d312e370d0a25b5"
+  },
+  {
+    "id": "taichung-poster",
+    "url": "https://www.tc.edu.tw/news-file/6a9622b301b4f0365205a888.cab",
+    "download_ok": true,
+    "bytes": 1621218,
+    "sha256": "475c0d48d1b801703194cfda7baf500ae41bd9d050a9e4483fb8be49a70d0406",
+    "magic": "ffd8ffe000104a4649460001"
+  }
+]

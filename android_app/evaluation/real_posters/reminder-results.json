@@ -1,0 +1,170 @@
+{
+  "device": "vivo V2514 Android16",
+  "test_package": "com.group7.eventtodo.qa",
+  "original_app_data_modified": false,
+  "notes": [
+    "QA activity recreation accidentally scheduled three batches; all retained, not counted as three independent planned runs.",
+    "Explicit user-authorized reboot plus app process termination plus forced idle: notification16 delivered; system idle mode restored.",
+    "First batch delivery delayed by about28 seconds; later notifications posted within0.5seconds. Do not promise exact arrival on all devices."
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "task_id": 1,
+      "fire_at": 1797496525073,
+      "delivered": 1,
+      "cancelled": 0,
+      "title": "__TIMELINE_QA__ normal 1797496500073",
+      "completed": 0,
+      "notification_when": 1797496553465,
+      "posting_delay_ms": 28392
+    },
+    {
+      "id": 2,
+      "task_id": 2,
+      "fire_at": 1797496525073,
+      "delivered": 0,
+      "cancelled": 1,
+      "title": "__TIMELINE_QA__ cancelled 1797496500073",
+      "completed": 0
+    },
+    {
+      "id": 3,
+      "task_id": 3,
+      "fire_at": 1797496525073,
+      "delivered": 0,
+      "cancelled": 1,
+      "title": "__TIMELINE_QA__ completed 1797496500073",
+      "completed": 1
+    },
+    {
+      "id": 4,
+      "task_id": 4,
+      "fire_at": 1797496525073,
+      "delivered": 0,
+      "cancelled": 1,
+      "title": "__TIMELINE_QA__ edited 1797496500073",
+      "completed": 0
+    },
+    {
+      "id": 5,
+      "task_id": 5,
+      "fire_at": 1797496525073,
+      "delivered": 1,
+      "cancelled": 0,
+      "title": "__TIMELINE_QA__ restored 1797496500073",
+      "completed": 0,
+      "notification_when": 1797496553438,
+      "posting_delay_ms": 28365
+    },
+    {
+      "id": 6,
+      "task_id": 6,
+      "fire_at": 1797496580698,
+      "delivered": 1,
+      "cancelled": 0,
+      "title": "__TIMELINE_QA__ normal 1797496555698",
+      "completed": 0,
+      "notification_when": 1797496580733,
+      "posting_delay_ms": 35
+    },
+    {
+      "id": 7,
+      "task_id": 7,
+      "fire_at": 1797496580698,
+      "delivered": 0,
+      "cancelled": 1,
+      "title": "__TIMELINE_QA__ cancelled 1797496555698",
+      "completed": 0
+    },
+    {
+      "id": 8,
+      "task_id": 8,
+      "fire_at": 1797496580698,
+      "delivered": 0,
+      "cancelled": 1,
+      "title": "__TIMELINE_QA__ completed 1797496555698",
+      "completed": 1
+    },
+    {
+      "id": 9,
+      "task_id": 9,
+      "fire_at": 1797496580698,
+      "delivered": 0,
+      "cancelled": 1,
+      "title": "__TIMELINE_QA__ edited 1797496555698",
+      "completed": 0
+    },
+    {
+      "id": 10,
+      "task_id": 10,
+      "fire_at": 1797496580698,
+      "delivered": 1,
+      "cancelled": 0,
+      "title": "__TIMELINE_QA__ restored 1797496555698",
+      "completed": 0,
+      "notification_when": 1797496580713,
+      "posting_delay_ms": 15
+    },
+    {
+      "id": 11,
+      "task_id": 11,
+      "fire_at": 1797496583015,
+      "delivered": 1,
+      "cancelled": 0,
+      "title": "__TIMELINE_QA__ normal 1797496558015",
+      "completed": 0,
+      "notification_when": 1797496583041,
+      "posting_delay_ms": 26
+    },
+    {
+      "id": 12,
+      "task_id": 12,
+      "fire_at": 1797496583015,
+      "delivered": 0,
+      "cancelled": 1,
+      "title": "__TIMELINE_QA__ cancelled 1797496558015",
+      "completed": 0
+    },
+    {
+      "id": 13,
+      "task_id": 13,
+      "fire_at": 1797496583015,
+      "delivered": 0,
+      "cancelled": 1,
+      "title": "__TIMELINE_QA__ completed 1797496558015",
+      "completed": 1
+    },
+    {
+      "id": 14,
+      "task_id": 14,
+      "fire_at": 1797496583015,
+      "delivered": 0,
+      "cancelled": 1,
+      "title": "__TIMELINE_QA__ edited 1797496558015",
+      "completed": 0
+    },
+    {
+      "id": 15,
+      "task_id": 15,
+      "fire_at": 1797496583015,
+      "delivered": 1,
+      "cancelled": 0,
+      "title": "__TIMELINE_QA__ restored 1797496558015",
+      "completed": 0,
+      "notification_when": 1797496583022,
+      "posting_delay_ms": 7
+    },
+    {
+      "id": 16,
+      "task_id": 16,
+      "fire_at": 1797496989649,
+      "delivered": 1,
+      "cancelled": 0,
+      "title": "__TIMELINE_QA__ reboot 1797496749649",
+      "completed": 0,
+      "notification_when": 1797496990091,
+      "posting_delay_ms": 442
+    }
+  ]
+}

@@ -10,6 +10,7 @@ import org.json.JSONObject
 import java.util.concurrent.Executors
 
 object ReminderScheduler {
+    const val ACTION_DELIVERED="com.group7.eventtodo.REMINDER_DELIVERED"
     const val CHANNEL = "event_todo_reminders"
     fun channel(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
@@ -80,7 +81,7 @@ class ReminderReceiver : BroadcastReceiver() {
                 }
                 ReminderScheduler.channel(context)
                 val open = PendingIntent.getActivity(context, id,
-                    Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                    Intent(context, MainActivity::class.java).putExtra("task_id",row.getInt("task_id")).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
                 val prefix = if (row.optString("kind") == "test") "測試提醒：" else "活動提醒："
                 val location = row.optString("location").takeIf { it != "null" } ?: ""
@@ -93,6 +94,7 @@ class ReminderReceiver : BroadcastReceiver() {
                     .setContentIntent(open).setAutoCancel(true).setPriority(NotificationCompat.PRIORITY_HIGH).build()
                 context.getSystemService(NotificationManager::class.java).notify(id, notification)
                 Core.call(context, "mark_delivered", id)
+                context.sendBroadcast(Intent(ReminderScheduler.ACTION_DELIVERED).setPackage(context.packageName))
             } catch (error: Exception) {
                 android.util.Log.e("EventTodo", "Reminder delivery failed", error)
             } finally { pending.finish() }
@@ -104,7 +106,7 @@ class ReminderReceiver : BroadcastReceiver() {
 class RescheduleReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in setOf(Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED,
-                AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED)) return
+                AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED)) return
         val pending = goAsync()
         executor.execute {
             try { ReminderScheduler.restore(context) }
