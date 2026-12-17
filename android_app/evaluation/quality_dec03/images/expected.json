@@ -1,0 +1,22 @@
+[
+  {
+    "image": "new-digital.png",
+    "expected": {
+      "title": "數位生活講座",
+      "date": "2026-12-19",
+      "start_time": "10:00",
+      "end_time": "12:00",
+      "location": "市民學習中心205室"
+    }
+  },
+  {
+    "image": "new-boardgames.png",
+    "expected": {
+      "title": "週末桌遊交流會",
+      "date": "2026-12-20",
+      "start_time": "14:30",
+      "end_time": "17:00",
+      "location": "河畔活動中心3樓"
+    }
+  }
+]

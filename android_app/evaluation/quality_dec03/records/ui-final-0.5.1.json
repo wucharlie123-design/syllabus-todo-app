@@ -1,0 +1,226 @@
+{
+  "events": [
+    {
+      "title": "社區讀書分享會",
+      "date": "2026-12-05",
+      "end_date": "",
+      "weekdays": "",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "location": "社區活動中心201室",
+      "location_inferred": false,
+      "year_inferred": false,
+      "notes": [
+        "部分文字出現不同讀法，請核對原圖，尤其是名稱與地點。"
+      ],
+      "needs_review": true,
+      "source_text": "社區讀書分享會\n2026年12月5日(星期六)\n時間:14:00-16:00\n地點: 社區活動中心201室\n歡迎一起閱讀與交流"
+    }
+  ],
+  "text": "社區讀書分享會\n2026年12月5日(星期六)\n時間:14:00-16:00\n地點: 社區活動中心201室\n歡迎一起閱讀與交流",
+  "truncated": false,
+  "metrics": {
+    "input_kind": "image",
+    "reference_date": "2026-12-03",
+    "decode_ocr_ms": 922,
+    "parse_ms": 4,
+    "total_ms": 926,
+    "app_version": "0.5.1-ocr",
+    "timing_scope": "ocr_and_parse_excludes_image_loading_crop_and_review"
+  },
+  "ocr": {
+    "engine": "bundled_mlkit_multiscale_traditional_lstm_line_consensus",
+    "raw_original": "社區證書分亨會\n2026年12月5日 (星期六)\n時問: 14:00-16:00\n地點: 社區活動中心201室\n歡迎一起閱讀與交流",
+    "passes": [
+      {
+        "scale": 1,
+        "method": "chinese",
+        "text": "社區證書分亨會\n2026年12月5日 (星期六)\n時問: 14:00-16:00\n地點: 社區活動中心201室\n歡迎一起閱讀與交流",
+        "ms": 134
+      },
+      {
+        "scale": 0.5,
+        "method": "chinese",
+        "text": "社區讀書分亨會\n2026年12月5日(星期六)\n時間:14:00-16:00\n|地點: 社區活動中心201室\n歡迎一起閱讀與交流",
+        "ms": 54
+      },
+      {
+        "scale": 0.3,
+        "method": "chinese",
+        "text": "杜區讀書分亨會\n2026年12月5日(星期六)\n時問: 14:00-16:00\n地點: 社區活動中心201室\n歡迎一起閱讀與交流",
+        "ms": 66
+      },
+      {
+        "method": "traditional_lstm",
+        "lines": 4,
+        "ms": 413
+      },
+      {
+        "method": "traditional_line_consensus",
+        "regions": 1,
+        "accepted": 1,
+        "ms": 220
+      }
+    ],
+    "lines": [
+      {
+        "selected": "社區讀書分享會",
+        "alternatives": [
+          {
+            "text": "社區證書分亨會",
+            "confidence": 0.59821427,
+            "scale": 1,
+            "method": "chinese",
+            "height_px": 91
+          },
+          {
+            "text": "社區讀書分亨會",
+            "confidence": 0.5228795,
+            "scale": 0.5,
+            "method": "chinese",
+            "height_px": 46
+          },
+          {
+            "text": "杜區讀書分亨會",
+            "confidence": 0.5792411,
+            "scale": 0.3,
+            "method": "chinese",
+            "height_px": 28
+          },
+          {
+            "text": "社區讀書分享會",
+            "confidence": 0.94,
+            "scale": 0.52747256,
+            "method": "traditional_line_consensus",
+            "height_px": 48
+          },
+          {
+            "text": "社區讀書分享會",
+            "confidence": 0.94,
+            "scale": 0.8791209,
+            "method": "traditional_line_consensus",
+            "height_px": 80
+          }
+        ],
+        "different_results": true
+      },
+      {
+        "selected": "2026年12月5日(星期六)",
+        "alternatives": [
+          {
+            "text": "2026年12月5日 (星期六)",
+            "confidence": 0.77213544,
+            "scale": 1,
+            "method": "chinese",
+            "height_px": 67
+          },
+          {
+            "text": "2026年12月5日(星期六)",
+            "confidence": 0.7934896,
+            "scale": 0.5,
+            "method": "chinese",
+            "height_px": 33
+          },
+          {
+            "text": "2026年12月5日(星期六)",
+            "confidence": 0.8278646,
+            "scale": 0.3,
+            "method": "chinese",
+            "height_px": 20
+          }
+        ],
+        "different_results": false
+      },
+      {
+        "selected": "時間:14:00-16:00",
+        "alternatives": [
+          {
+            "text": "時問: 14:00-16:00",
+            "confidence": 0.69280136,
+            "scale": 1,
+            "method": "chinese",
+            "height_px": 72
+          },
+          {
+            "text": "時間:14:00-16:00",
+            "confidence": 0.688337,
+            "scale": 0.5,
+            "method": "chinese",
+            "height_px": 34
+          },
+          {
+            "text": "時問: 14:00-16:00",
+            "confidence": 0.624442,
+            "scale": 0.3,
+            "method": "chinese",
+            "height_px": 23
+          }
+        ],
+        "different_results": true
+      },
+      {
+        "selected": "地點: 社區活動中心201室",
+        "alternatives": [
+          {
+            "text": "地點: 社區活動中心201室",
+            "confidence": 0.6832933,
+            "scale": 1,
+            "method": "chinese",
+            "height_px": 63
+          },
+          {
+            "text": "|地點: 社區活動中心201室",
+            "confidence": 0.6729911,
+            "scale": 0.5,
+            "method": "chinese",
+            "height_px": 32
+          },
+          {
+            "text": "地點: 社區活動中心201室",
+            "confidence": 0.71965146,
+            "scale": 0.3,
+            "method": "chinese",
+            "height_px": 19
+          }
+        ],
+        "different_results": true
+      },
+      {
+        "selected": "歡迎一起閱讀與交流",
+        "alternatives": [
+          {
+            "text": "歡迎一起閱讀與交流",
+            "confidence": 0.6744792,
+            "scale": 1,
+            "method": "chinese",
+            "height_px": 57
+          },
+          {
+            "text": "歡迎一起閱讀與交流",
+            "confidence": 0.58810765,
+            "scale": 0.5,
+            "method": "chinese",
+            "height_px": 30
+          },
+          {
+            "text": "歡迎一起閱讀與交流",
+            "confidence": 0.63932294,
+            "scale": 0.3,
+            "method": "chinese",
+            "height_px": 17
+          },
+          {
+            "text": "歡迎一起閱讀與交流",
+            "confidence": 0.9662505,
+            "scale": 0.95238096,
+            "method": "traditional_lstm",
+            "height_px": 55
+          }
+        ],
+        "different_results": false
+      }
+    ],
+    "disagreement_lines": 3,
+    "confidence_is_accuracy": false
+  }
+}

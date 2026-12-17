@@ -1,0 +1,11 @@
+重播已錄製的手機OCR結果（不重新執行影像OCR）：
+在Android專案根目錄執行：
+python3 evaluation/ocr_benchmark/score_record.py evaluation/ocr_benchmark/records/holdout2-bounded-final.json
+
+真正重新跑手機影像OCR：
+./gradlew assembleDebug assembleDebugAndroidTest
+安裝app-debug.apk及app-debug-androidTest.apk到已授權的Android手機。
+在App私有目錄files/ocr-probe放入要測試的PNG（僅測試圖片，不放標準答案）。
+adb shell am instrument -w -e mode final com.group7.eventtodo.test/com.group7.eventtodo.OcrProbe
+結果寫在App私有目錄files/ocr-probe/probe.json。
+測試程式僅在測試APK，正式App沒有匯入私有檔案的測試入口。

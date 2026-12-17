@@ -1,0 +1,12 @@
+{
+  "test": "reboot + process death + forced deep idle",
+  "fire_at": 1797496989649,
+  "notification_when": 1797496990091,
+  "posting_delay_ms": 442,
+  "database_reminder": [
+    16,
+    1,
+    0
+  ],
+  "manual_app_open_after_boot": false
+}

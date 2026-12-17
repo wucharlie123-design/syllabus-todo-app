@@ -1,0 +1,421 @@
+{
+  "summary": {
+    "held_out_synthetic_2": {
+      "images": 6,
+      "before": {
+        "correct_fields": 25,
+        "total_fields": 30,
+        "fully_correct_events": 2,
+        "total_events": 6
+      },
+      "after": {
+        "correct_fields": 29,
+        "total_fields": 30,
+        "fully_correct_events": 5,
+        "total_events": 6
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "hold2-culture",
+      "split": "held_out_synthetic_2",
+      "expected": {
+        "title": "地方文化特展",
+        "date": "2026-12-23",
+        "start_time": "09:00",
+        "end_time": "18:00",
+        "location": "歷史文化館展覽室"
+      },
+      "phone_ms": 704,
+      "before": {
+        "text": "地方文化特展\n日期:2026年12月23日\n|時間:09:00-18:00\n地點: 歷更文化館展覽室",
+        "event": {
+          "title": "地方文化特展",
+          "date": "2026-12-23",
+          "end_date": "",
+          "weekdays": "",
+          "start_time": "09:00",
+          "end_time": "18:00",
+          "location": "歷更文化館展覽室",
+          "location_inferred": false,
+          "year_inferred": false,
+          "notes": [],
+          "needs_review": true,
+          "source_text": "地方文化特展\n日期:2026年12月23日\n|時間:09:00-18:00\n地點: 歷更文化館展覽室"
+        },
+        "fields": {
+          "title": true,
+          "date": true,
+          "start_time": true,
+          "end_time": true,
+          "location": false
+        },
+        "field_correct": 4,
+        "event_count": 1,
+        "fully_correct": false
+      },
+      "after": {
+        "text": "地方文化特展\n日期: 2026年12月23日\n|時間:09:00-18:00\n地點 : 歷史文化館展覽室",
+        "event": {
+          "title": "地方文化特展",
+          "date": "2026-12-23",
+          "end_date": "",
+          "weekdays": "",
+          "start_time": "09:00",
+          "end_time": "18:00",
+          "location": "歷史文化館展覽室",
+          "location_inferred": false,
+          "year_inferred": false,
+          "notes": [],
+          "needs_review": true,
+          "source_text": "地方文化特展\n日期: 2026年12月23日\n|時間:09:00-18:00\n地點 : 歷史文化館展覽室"
+        },
+        "fields": {
+          "title": true,
+          "date": true,
+          "start_time": true,
+          "end_time": true,
+          "location": true
+        },
+        "field_correct": 5,
+        "event_count": 1,
+        "fully_correct": true
+      }
+    },
+    {
+      "id": "hold2-design",
+      "split": "held_out_synthetic_2",
+      "expected": {
+        "title": "Design Thinking Workshop",
+        "date": "2026-12-22",
+        "start_time": "09:30",
+        "end_time": "11:30",
+        "location": "Innovation Hall"
+      },
+      "phone_ms": 242,
+      "before": {
+        "text": "Design Thinking Workshop\nDate: 2026-12-22\nTime: 09:30-11:30\nLocation: Innovation Hall",
+        "event": {
+          "title": "Design Thinking Workshop",
+          "date": "2026-12-22",
+          "end_date": "",
+          "weekdays": "",
+          "start_time": "09:30",
+          "end_time": "11:30",
+          "location": "Innovation Hall",
+          "location_inferred": false,
+          "year_inferred": false,
+          "notes": [],
+          "needs_review": true,
+          "source_text": "Design Thinking Workshop\nDate: 2026-12-22\nTime: 09:30-11:30\nLocation: Innovation Hall"
+        },
+        "fields": {
+          "title": true,
+          "date": true,
+          "start_time": true,
+          "end_time": true,
+          "location": true
+        },
+        "field_correct": 5,
+        "event_count": 1,
+        "fully_correct": true
+      },
+      "after": {
+        "text": "Design Thinking Workshop\nDate: 2026-12-22\nTime: 09:30-11:30\nLocation: Innovation Hall",
+        "event": {
+          "title": "Design Thinking Workshop",
+          "date": "2026-12-22",
+          "end_date": "",
+          "weekdays": "",
+          "start_time": "09:30",
+          "end_time": "11:30",
+          "location": "Innovation Hall",
+          "location_inferred": false,
+          "year_inferred": false,
+          "notes": [],
+          "needs_review": true,
+          "source_text": "Design Thinking Workshop\nDate: 2026-12-22\nTime: 09:30-11:30\nLocation: Innovation Hall"
+        },
+        "fields": {
+          "title": true,
+          "date": true,
+          "start_time": true,
+          "end_time": true,
+          "location": true
+        },
+        "field_correct": 5,
+        "event_count": 1,
+        "fully_correct": true
+      }
+    },
+    {
+      "id": "hold2-family",
+      "split": "held_out_synthetic_2",
+      "expected": {
+        "title": "親子科學工作坊",
+        "date": "2026-12-18",
+        "start_time": "10:00",
+        "end_time": "12:00",
+        "location": "市民活動中心科學教室"
+      },
+      "phone_ms": 594,
+      "before": {
+        "text": "親子利學工作坊\n日期: 2026年1218日\n|時間: 10:00-12:00\n地點: 市民活動中心科學教室",
+        "event": {
+          "title": "親子利學工作坊",
+          "date": "",
+          "end_date": "",
+          "weekdays": "",
+          "start_time": "10:00",
+          "end_time": "12:00",
+          "location": "市民活動中心科學教室",
+          "location_inferred": false,
+          "year_inferred": false,
+          "notes": [
+            "未找到完整日期，請手動補填"
+          ],
+          "needs_review": true,
+          "source_text": "親子利學工作坊\n日期: 2026年1218日\n|時間: 10:00-12:00\n地點: 市民活動中心科學教室"
+        },
+        "fields": {
+          "title": false,
+          "date": false,
+          "start_time": true,
+          "end_time": true,
+          "location": true
+        },
+        "field_correct": 3,
+        "event_count": 1,
+        "fully_correct": false
+      },
+      "after": {
+        "text": "親子科學工作坊\n日期 : 2026年12月18日\n時間 : 10:00-12:00\n地點:市民活動中心科學教室",
+        "event": {
+          "title": "親子科學工作坊",
+          "date": "2026-12-18",
+          "end_date": "",
+          "weekdays": "",
+          "start_time": "10:00",
+          "end_time": "12:00",
+          "location": "市民活動中心科學教室",
+          "location_inferred": false,
+          "year_inferred": false,
+          "notes": [],
+          "needs_review": true,
+          "source_text": "親子科學工作坊\n日期 : 2026年12月18日\n時間 : 10:00-12:00\n地點:市民活動中心科學教室"
+        },
+        "fields": {
+          "title": true,
+          "date": true,
+          "start_time": true,
+          "end_time": true,
+          "location": true
+        },
+        "field_correct": 5,
+        "event_count": 1,
+        "fully_correct": true
+      }
+    },
+    {
+      "id": "hold2-film",
+      "split": "held_out_synthetic_2",
+      "expected": {
+        "title": "世界電影分享會",
+        "date": "2026-12-19",
+        "start_time": "18:30",
+        "end_time": "20:30",
+        "location": "文化中心視聽室"
+      },
+      "phone_ms": 576,
+      "before": {
+        "text": "世界電影分享會\n日期: 2026年12月19日\n|時間:18:30-20:30\n|地點:文化中心裙聽室",
+        "event": {
+          "title": "世界電影分享會",
+          "date": "2026-12-19",
+          "end_date": "",
+          "weekdays": "",
+          "start_time": "18:30",
+          "end_time": "20:30",
+          "location": "文化中心裙聽室",
+          "location_inferred": false,
+          "year_inferred": false,
+          "notes": [],
+          "needs_review": true,
+          "source_text": "世界電影分享會\n日期: 2026年12月19日\n|時間:18:30-20:30\n|地點:文化中心裙聽室"
+        },
+        "fields": {
+          "title": true,
+          "date": true,
+          "start_time": true,
+          "end_time": true,
+          "location": false
+        },
+        "field_correct": 4,
+        "event_count": 1,
+        "fully_correct": false
+      },
+      "after": {
+        "text": "世界電影分享\n日期 : 2026年12月19日\n時間:18:30-20:30\n地點 : 文化中心視聽室",
+        "event": {
+          "title": "世界電影分享",
+          "date": "2026-12-19",
+          "end_date": "",
+          "weekdays": "",
+          "start_time": "18:30",
+          "end_time": "20:30",
+          "location": "文化中心視聽室",
+          "location_inferred": false,
+          "year_inferred": false,
+          "notes": [],
+          "needs_review": true,
+          "source_text": "世界電影分享\n日期 : 2026年12月19日\n時間:18:30-20:30\n地點 : 文化中心視聽室"
+        },
+        "fields": {
+          "title": false,
+          "date": true,
+          "start_time": true,
+          "end_time": true,
+          "location": true
+        },
+        "field_correct": 4,
+        "event_count": 1,
+        "fully_correct": false
+      }
+    },
+    {
+      "id": "hold2-outdoor",
+      "split": "held_out_synthetic_2",
+      "expected": {
+        "title": "週末戶外音樂會",
+        "date": "2026-12-21",
+        "start_time": "15:00",
+        "end_time": "17:00",
+        "location": "中央公園音樂台"
+      },
+      "phone_ms": 573,
+      "before": {
+        "text": "週末戶外音樂會\n日期: 2026年12月21日\n時間: 15:00-17:00\n地點:中央公園音樂台",
+        "event": {
+          "title": "週末戶外音樂會",
+          "date": "2026-12-21",
+          "end_date": "",
+          "weekdays": "",
+          "start_time": "15:00",
+          "end_time": "17:00",
+          "location": "中央公園音樂台",
+          "location_inferred": false,
+          "year_inferred": false,
+          "notes": [],
+          "needs_review": true,
+          "source_text": "週末戶外音樂會\n日期: 2026年12月21日\n時間: 15:00-17:00\n地點:中央公園音樂台"
+        },
+        "fields": {
+          "title": true,
+          "date": true,
+          "start_time": true,
+          "end_time": true,
+          "location": true
+        },
+        "field_correct": 5,
+        "event_count": 1,
+        "fully_correct": true
+      },
+      "after": {
+        "text": "週末戶外音樂會\n日期 : 2026年12月21日\n時間 : 15:00-17:00\n地點: 中央公園音樂台",
+        "event": {
+          "title": "週末戶外音樂會",
+          "date": "2026-12-21",
+          "end_date": "",
+          "weekdays": "",
+          "start_time": "15:00",
+          "end_time": "17:00",
+          "location": "中央公園音樂台",
+          "location_inferred": false,
+          "year_inferred": false,
+          "notes": [],
+          "needs_review": true,
+          "source_text": "週末戶外音樂會\n日期 : 2026年12月21日\n時間 : 15:00-17:00\n地點: 中央公園音樂台"
+        },
+        "fields": {
+          "title": true,
+          "date": true,
+          "start_time": true,
+          "end_time": true,
+          "location": true
+        },
+        "field_correct": 5,
+        "event_count": 1,
+        "fully_correct": true
+      }
+    },
+    {
+      "id": "hold2-startup",
+      "split": "held_out_synthetic_2",
+      "expected": {
+        "title": "創業經驗講座",
+        "date": "2026-12-20",
+        "start_time": "14:00",
+        "end_time": "16:00",
+        "location": "青年創業基地"
+      },
+      "phone_ms": 628,
+      "before": {
+        "text": "創業經驗講座\n日期: 2026年1220日\n|時間聞:14:00-16:00\n地點:青年創業基地",
+        "event": {
+          "title": "創業經驗講座",
+          "date": "",
+          "end_date": "",
+          "weekdays": "",
+          "start_time": "14:00",
+          "end_time": "16:00",
+          "location": "青年創業基地",
+          "location_inferred": false,
+          "year_inferred": false,
+          "notes": [
+            "未找到完整日期，請手動補填"
+          ],
+          "needs_review": true,
+          "source_text": "創業經驗講座\n日期: 2026年1220日\n|時間聞:14:00-16:00\n地點:青年創業基地"
+        },
+        "fields": {
+          "title": true,
+          "date": false,
+          "start_time": true,
+          "end_time": true,
+          "location": true
+        },
+        "field_correct": 4,
+        "event_count": 1,
+        "fully_correct": false
+      },
+      "after": {
+        "text": "創業經驗講座\n日期 : 2026年12月20日\n時間 : 14:00-16:00\n地點:青年創業基地",
+        "event": {
+          "title": "創業經驗講座",
+          "date": "2026-12-20",
+          "end_date": "",
+          "weekdays": "",
+          "start_time": "14:00",
+          "end_time": "16:00",
+          "location": "青年創業基地",
+          "location_inferred": false,
+          "year_inferred": false,
+          "notes": [],
+          "needs_review": true,
+          "source_text": "創業經驗講座\n日期 : 2026年12月20日\n時間 : 14:00-16:00\n地點:青年創業基地"
+        },
+        "fields": {
+          "title": true,
+          "date": true,
+          "start_time": true,
+          "end_time": true,
+          "location": true
+        },
+        "field_correct": 5,
+        "event_count": 1,
+        "fully_correct": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "version": "0.6.1-readiness",
+  "version_code": 10,
+  "tasks_preserved": 4,
+  "all_task_columns_equal": true,
+  "prior_ocr_records_equal": {
+    "last_ocr.json": true,
+    "last_image_ocr.json": true
+  },
+  "qa_packages_removed": true,
+  "production_home_controls_verified": true
+}

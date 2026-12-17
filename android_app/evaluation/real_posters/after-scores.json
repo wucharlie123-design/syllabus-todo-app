@@ -1,0 +1,425 @@
+[
+  {
+    "id": "ntue-ai",
+    "split": "development",
+    "ms": 2503,
+    "score": {
+      "gold_events": 1,
+      "predicted_events": 1,
+      "matched_events": 0,
+      "missing_events": [
+        0
+      ],
+      "extra_events": [
+        0
+      ],
+      "fully_correct_events": 0,
+      "strict_precision": 0.0,
+      "strict_recall": 0.0,
+      "strict_f1": 0.0,
+      "fields": {
+        "title": {
+          "correct": 0,
+          "total": 1,
+          "nonempty_correct": 0,
+          "nonempty_total": 1
+        },
+        "date": {
+          "correct": 0,
+          "total": 1,
+          "nonempty_correct": 0,
+          "nonempty_total": 1
+        },
+        "start_time": {
+          "correct": 0,
+          "total": 1,
+          "nonempty_correct": 0,
+          "nonempty_total": 1
+        },
+        "end_time": {
+          "correct": 0,
+          "total": 1,
+          "nonempty_correct": 0,
+          "nonempty_total": 1
+        },
+        "location": {
+          "correct": 0,
+          "total": 1,
+          "nonempty_correct": 0,
+          "nonempty_total": 1
+        }
+      },
+      "errors": [
+        {
+          "gold_index": 0,
+          "prediction_index": null,
+          "field": "title",
+          "expected": "人工智慧時代的科技道德德性與神的圖像",
+          "actual": null
+        },
+        {
+          "gold_index": 0,
+          "prediction_index": null,
+          "field": "date",
+          "expected": "2026-10-29",
+          "actual": null
+        },
+        {
+          "gold_index": 0,
+          "prediction_index": null,
+          "field": "start_time",
+          "expected": "15:30",
+          "actual": null
+        },
+        {
+          "gold_index": 0,
+          "prediction_index": null,
+          "field": "end_time",
+          "expected": "17:20",
+          "actual": null
+        },
+        {
+          "gold_index": 0,
+          "prediction_index": null,
+          "field": "location",
+          "expected": "國立臺北教育大學明德樓C624",
+          "actual": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "ncyu-ethics",
+    "split": "development",
+    "ms": 859,
+    "score": {
+      "gold_events": 1,
+      "predicted_events": 1,
+      "matched_events": 0,
+      "missing_events": [
+        0
+      ],
+      "extra_events": [
+        0
+      ],
+      "fully_correct_events": 0,
+      "strict_precision": 0.0,
+      "strict_recall": 0.0,
+      "strict_f1": 0.0,
+      "fields": {
+        "title": {
+          "correct": 0,
+          "total": 1,
+          "nonempty_correct": 0,
+          "nonempty_total": 1
+        },
+        "date": {
+          "correct": 0,
+          "total": 1,
+          "nonempty_correct": 0,
+          "nonempty_total": 1
+        },
+        "start_time": {
+          "correct": 0,
+          "total": 1,
+          "nonempty_correct": 0,
+          "nonempty_total": 1
+        },
+        "end_time": {
+          "correct": 0,
+          "total": 1,
+          "nonempty_correct": 0,
+          "nonempty_total": 1
+        },
+        "location": {
+          "correct": 0,
+          "total": 1,
+          "nonempty_correct": 0,
+          "nonempty_total": 1
+        }
+      },
+      "errors": [
+        {
+          "gold_index": 0,
+          "prediction_index": null,
+          "field": "title",
+          "expected": "生成式AI之合法應用及學術倫理標示",
+          "actual": null
+        },
+        {
+          "gold_index": 0,
+          "prediction_index": null,
+          "field": "date",
+          "expected": "2026-10-22",
+          "actual": null
+        },
+        {
+          "gold_index": 0,
+          "prediction_index": null,
+          "field": "start_time",
+          "expected": "10:00",
+          "actual": null
+        },
+        {
+          "gold_index": 0,
+          "prediction_index": null,
+          "field": "end_time",
+          "expected": "12:00",
+          "actual": null
+        },
+        {
+          "gold_index": 0,
+          "prediction_index": null,
+          "field": "location",
+          "expected": "Teams線上會議",
+          "actual": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "yuntech-workshop",
+    "split": "development",
+    "ms": 1202,
+    "score": {
+      "gold_events": 1,
+      "predicted_events": 1,
+      "matched_events": 1,
+      "missing_events": [],
+      "extra_events": [],
+      "fully_correct_events": 0,
+      "strict_precision": 0.0,
+      "strict_recall": 0.0,
+      "strict_f1": 0.0,
+      "fields": {
+        "title": {
+          "correct": 0,
+          "total": 1,
+          "nonempty_correct": 0,
+          "nonempty_total": 1
+        },
+        "date": {
+          "correct": 1,
+          "total": 1,
+          "nonempty_correct": 1,
+          "nonempty_total": 1
+        },
+        "start_time": {
+          "correct": 1,
+          "total": 1,
+          "nonempty_correct": 1,
+          "nonempty_total": 1
+        },
+        "end_time": {
+          "correct": 1,
+          "total": 1,
+          "nonempty_correct": 1,
+          "nonempty_total": 1
+        },
+        "location": {
+          "correct": 0,
+          "total": 1,
+          "nonempty_correct": 0,
+          "nonempty_total": 1
+        }
+      },
+      "errors": [
+        {
+          "gold_index": 0,
+          "prediction_index": 0,
+          "field": "title",
+          "expected": "教學實踐撰稿與成效評量攻略",
+          "actual": "|教學實踐研究計畫研習工作坊"
+        },
+        {
+          "gold_index": 0,
+          "prediction_index": 0,
+          "field": "location",
+          "expected": "行政大樓第二會議室",
+          "actual": "行政大模第二會議室"
+        }
+      ]
+    }
+  },
+  {
+    "id": "ncyu-translation",
+    "split": "holdout",
+    "ms": 1267,
+    "score": {
+      "gold_events": 1,
+      "predicted_events": 1,
+      "matched_events": 1,
+      "missing_events": [],
+      "extra_events": [],
+      "fully_correct_events": 0,
+      "strict_precision": 0.0,
+      "strict_recall": 0.0,
+      "strict_f1": 0.0,
+      "fields": {
+        "title": {
+          "correct": 0,
+          "total": 1,
+          "nonempty_correct": 0,
+          "nonempty_total": 1
+        },
+        "date": {
+          "correct": 1,
+          "total": 1,
+          "nonempty_correct": 1,
+          "nonempty_total": 1
+        },
+        "start_time": {
+          "correct": 1,
+          "total": 1,
+          "nonempty_correct": 1,
+          "nonempty_total": 1
+        },
+        "end_time": {
+          "correct": 1,
+          "total": 1,
+          "nonempty_correct": 1,
+          "nonempty_total": 1
+        },
+        "location": {
+          "correct": 1,
+          "total": 1,
+          "nonempty_correct": 1,
+          "nonempty_total": 1
+        }
+      },
+      "errors": [
+        {
+          "gold_index": 0,
+          "prediction_index": 0,
+          "field": "title",
+          "expected": "AI時代的翻譯倫理與知識責任",
+          "actual": "|學術誠信系列講座"
+        }
+      ]
+    }
+  },
+  {
+    "id": "nknu-emi",
+    "split": "holdout",
+    "ms": 760,
+    "score": {
+      "gold_events": 1,
+      "predicted_events": 1,
+      "matched_events": 1,
+      "missing_events": [],
+      "extra_events": [],
+      "fully_correct_events": 0,
+      "strict_precision": 0.0,
+      "strict_recall": 0.0,
+      "strict_f1": 0.0,
+      "fields": {
+        "title": {
+          "correct": 0,
+          "total": 1,
+          "nonempty_correct": 0,
+          "nonempty_total": 1
+        },
+        "date": {
+          "correct": 1,
+          "total": 1,
+          "nonempty_correct": 1,
+          "nonempty_total": 1
+        },
+        "start_time": {
+          "correct": 1,
+          "total": 1,
+          "nonempty_correct": 1,
+          "nonempty_total": 1
+        },
+        "end_time": {
+          "correct": 1,
+          "total": 1,
+          "nonempty_correct": 0,
+          "nonempty_total": 0
+        },
+        "location": {
+          "correct": 1,
+          "total": 1,
+          "nonempty_correct": 1,
+          "nonempty_total": 1
+        }
+      },
+      "errors": [
+        {
+          "gold_index": 0,
+          "prediction_index": 0,
+          "field": "title",
+          "expected": "一步一步地啟動您的EMI課程：別擔心！就讓它開始吧！",
+          "actual": "時問:"
+        }
+      ]
+    }
+  },
+  {
+    "id": "taichung-poster",
+    "split": "holdout",
+    "ms": 1796,
+    "score": {
+      "gold_events": 1,
+      "predicted_events": 3,
+      "matched_events": 1,
+      "missing_events": [],
+      "extra_events": [
+        1,
+        2
+      ],
+      "fully_correct_events": 0,
+      "strict_precision": 0.0,
+      "strict_recall": 0.0,
+      "strict_f1": 0.0,
+      "fields": {
+        "title": {
+          "correct": 0,
+          "total": 1,
+          "nonempty_correct": 0,
+          "nonempty_total": 1
+        },
+        "date": {
+          "correct": 1,
+          "total": 1,
+          "nonempty_correct": 1,
+          "nonempty_total": 1
+        },
+        "start_time": {
+          "correct": 1,
+          "total": 1,
+          "nonempty_correct": 1,
+          "nonempty_total": 1
+        },
+        "end_time": {
+          "correct": 1,
+          "total": 1,
+          "nonempty_correct": 1,
+          "nonempty_total": 1
+        },
+        "location": {
+          "correct": 0,
+          "total": 1,
+          "nonempty_correct": 0,
+          "nonempty_total": 1
+        }
+      },
+      "errors": [
+        {
+          "gold_index": 0,
+          "prediction_index": 0,
+          "field": "title",
+          "expected": "海報設計視覺解析",
+          "actual": "對象 歡迎對藝術教育有興趣之教師及一般民眾參與"
+        },
+        {
+          "gold_index": 0,
+          "prediction_index": 0,
+          "field": "location",
+          "expected": "國立臺灣藝術教育館第三會議室",
+          "actual": ""
+        }
+      ]
+    }
+  }
+]
