@@ -45,6 +45,8 @@ def initialize(path):
             delivered INTEGER NOT NULL DEFAULT 0, cancelled INTEGER NOT NULL DEFAULT 0
         );
         ''')
+        import planner_features
+        planner_features.initialize(conn)
     return _json({'ok': True})
 
 
@@ -548,3 +550,13 @@ def extract_events(text, reference_date=''):
     for event in events:
         event['notes'].extend(event.pop('_location_notes', []))
     return _json({'events':events[:30],'text':text,'truncated':len(events)>30})
+
+
+# Shared planner features are called through the same on-device Python bridge.
+def planner_call(path, operation, *args):
+    import planner_features
+    allowed = {"list_tasks", "get_task", "preview_event", "save_event", "set_priority",
+               "clear_priority", "delete_event", "undo_delete", "assistant", "assistant_select_delete"}
+    if operation not in allowed:
+        raise ValueError("不支援的操作")
+    return getattr(planner_features, operation)(path, *args)

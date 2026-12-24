@@ -1,0 +1,33 @@
+{
+  "version": "0.8.0-planner-assistant",
+  "package": "com.group7.eventtodo.qa",
+  "python_tests": {
+    "passed": 106,
+    "failed": 0
+  },
+  "assembleDebug": "passed",
+  "lintDebug": {
+    "status": "passed",
+    "errors": 0
+  },
+  "apk_sha256": "173a4406082779cd95052f01448d22ee01e12f87f94943367e52f1efe03a3b9f",
+  "apk_bytes": 98901259,
+  "physical_device": {
+    "serial": "R58N10MN0SM",
+    "adb_state": "unauthorized",
+    "installed": false,
+    "ui_acceptance": "pending USB authorization"
+  },
+  "formal_app_updated": false,
+  "scope": [
+    "review-first drafts",
+    "calendar category selection",
+    "single/repeating editors",
+    "daily weekly monthly recurrence",
+    "one/future editing and deletion",
+    "multi-event priority and calendar suppression",
+    "offline query/create/delete assistant",
+    "confirmed deletion and undo",
+    "approved launcher icon"
+  ]
+}

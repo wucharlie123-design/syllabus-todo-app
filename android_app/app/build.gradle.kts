@@ -11,8 +11,8 @@ android {
         minSdk = 28
         targetSdk = 35
         testInstrumentationRunner = "com.group7.eventtodo.QualityProbe"
-        versionCode = 14
-        versionName = "0.7.3-color-calendar"
+        versionCode = 15
+        versionName = "0.8.0-planner-assistant"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
     if (providers.gradleProperty("qaApp").isPresent) {

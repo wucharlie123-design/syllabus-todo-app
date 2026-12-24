@@ -10,7 +10,8 @@ object Core {
     @Synchronized fun call(context: Context, method: String, vararg args: Any): String {
         val module = Python.getInstance().getModule("mobile_core")
         module.callAttr("initialize", db(context))
-        return module.callAttr(method, db(context), *args).toString()
+        return if(method=="list_tasks" || method=="get_task")module.callAttr("planner_call",db(context),method,*args).toString()
+        else module.callAttr(method, db(context), *args).toString()
     }
     @Synchronized fun extract(text: String, reference: String): JSONObject =
         JSONObject(Python.getInstance().getModule("mobile_core").callAttr("extract_events", text, reference).toString())

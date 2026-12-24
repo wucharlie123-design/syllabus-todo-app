@@ -69,7 +69,7 @@ class MainActivity : Activity() {
     private var ocrAlternatives: JSONObject? = null
     private var lastImageOcrMs: Long? = null
     private var pendingReminder: Triple<Int, Long, String>? = null
-    private val blue = Color.rgb(43, 61, 120)
+    private val blue = Color.rgb(16, 43, 82)
     private lateinit var calendarPage: ScrollView
     private lateinit var weeklyPage: ScrollView
     private var weeklyRefresh:(()->Unit)?=null
@@ -78,7 +78,8 @@ class MainActivity : Activity() {
     private val bottomButtons=mutableListOf<Button>()
     private var calendarRefresh:(()->Unit)?=null
     private var calendarDate=LocalDate.now()
-    private val cream = Color.rgb(248, 245, 237)
+    private val cream = Color.rgb(255, 246, 232)
+    private val planner by lazy { PlannerUi(this, { refreshTasks() }, { setReminder(it) }, { showImagePreview() }, { preview!=null }) }
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -99,6 +100,7 @@ class MainActivity : Activity() {
         brand.addView(label("SnaPlan",26,true))
         brand.addView(label("把活動圖片，整理成你的行程",12).apply { setTextColor(muted) })
         heading.addView(brand,LinearLayout.LayoutParams(0,-2,1f))
+        heading.addView(quiet(button("問行程") { if(!busy && !editorOpen)planner.assistant() }).apply { contentDescription="離線行程助手" },LinearLayout.LayoutParams(dp(90),dp(48)))
         container.addView(heading)
         permissions=label("",12).apply { gravity=Gravity.END;setOnClickListener { permissionSettings() };setPadding(0,dp(4),0,dp(4)) }
         container.addView(permissions)
@@ -160,7 +162,7 @@ class MainActivity : Activity() {
             val selected=index==page
             item.isSelected=selected
             item.setTextColor(if(selected)blue else muted)
-            item.background=surface(if(selected)Color.rgb(232,237,250) else Color.WHITE,Color.WHITE,10)
+            item.background=surface(if(selected)Color.rgb(255,232,225) else Color.WHITE,Color.WHITE,10)
         }
     }
 
@@ -348,7 +350,7 @@ class MainActivity : Activity() {
         background=android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x223B4D91),surface(Color.WHITE,border),null)
         stateListAnimator=null;setOnClickListener { action() }
     }
-    private fun primary(button:Button)=button.apply { setTextColor(Color.WHITE);background=surface(blue,blue) }
+    private fun primary(button:Button)=button.apply { setTextColor(Color.WHITE);val coral=Color.rgb(255,98,82);background=surface(coral,coral) }
     private fun quiet(button:Button)=button.apply { background=android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x183B4D91),surface(Color.TRANSPARENT,Color.TRANSPARENT),null) }
     private fun toast(text: String) { Toast.makeText(this, text, Toast.LENGTH_LONG).show() }
     private fun error(title: String, exception: Exception) {
@@ -398,10 +400,11 @@ class MainActivity : Activity() {
                 }
                 headline.addView(check,LinearLayout.LayoutParams(dp(40),dp(48)))
                 val detail=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
-                detail.addView(label(title,17,true).apply {
+                detail.addView(label((if(task.optBoolean("is_priority"))"★ " else "")+title,17,true).apply {
                     maxLines=2;ellipsize=android.text.TextUtils.TruncateAt.END
                     if(complete) { setTextColor(muted);paintFlags=paintFlags or android.graphics.Paint.STRIKE_THRU_TEXT_FLAG }
                 })
+                detail.addView(label(task.optString("category","個人活動")+(if(!task.isNull("series_id"))" · 重複活動" else " · 單次活動")+(if(!task.isNull("hidden_by"))" · 月曆已收起" else ""),12).apply { setTextColor(muted) })
                 val date=task.getString("event_date")
                 val times=listOf(fieldValue(task,"start_time"),fieldValue(task,"end_time")).filter { it.isNotEmpty() }.joinToString("–")
                 detail.addView(label(friendlyDate(date)+if(times.isNotEmpty())"  $times" else " · 時間未指定",13).apply { setTextColor(muted);setPadding(0,dp(4),0,0) })
@@ -443,39 +446,13 @@ class MainActivity : Activity() {
     }
 
     private fun confirmDelete(task: JSONObject) {
-        if (busy || editorOpen) { toast("請先完成目前的操作"); return }
-        AlertDialog.Builder(this).setTitle("刪除任務？")
-            .setMessage("${task.getString("title")}\n刪除後無法復原，相關提醒也會取消。")
-            .setNegativeButton("保留", null).setPositiveButton("刪除") { _, _ ->
-                try {
-                    ReminderScheduler.cancel(this, Core.objectCall(this, "delete_task", task.getInt("id")))
-                    refreshTasks(); status.text = "活動已刪除，相關提醒也已取消。"
-                    followupIds=followupIds.filter { it!=task.getInt("id") }
-                    if(followupIds.isEmpty())followup.visibility=View.GONE
-                } catch (error: Exception) { error("刪除失敗", error) }
-            }.show()
+        if(busy || editorOpen)return
+        planner.delete(task)
     }
 
     private fun showTaskDetails(task:JSONObject) {
         if(busy || editorOpen)return
-        val id=task.getInt("id")
-        val form=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(8),dp(20),dp(12)) }
-        val times=listOf(fieldValue(task,"start_time"),fieldValue(task,"end_time")).filter { it.isNotEmpty() }.joinToString("–").ifEmpty { "未指定時間" }
-        val reminder=when { !task.isNull("next_reminder")->shortTime(task.getLong("next_reminder"));!task.isNull("last_reminder")->"上次提醒已送出";else->"尚未設定提醒" }
-        listOf("日期" to friendlyDate(task.getString("event_date")),"時間" to times,"地點" to fieldValue(task,"location").ifEmpty { "尚未填寫" },
-            "提醒" to reminder,"狀態" to if(task.getInt("completed")==1)"已完成" else "待辦").forEach { (caption,value)->
-            form.addView(label(caption,12,true).apply { setTextColor(muted);setPadding(0,dp(10),0,dp(3)) })
-            form.addView(label(value,17).apply { setTextIsSelectable(true) })
-        }
-        val source=fieldValue(task,"source_text")
-        if(source.isNotBlank())form.addView(quiet(button("查看來源文字") {
-            AlertDialog.Builder(this).setTitle("來源文字").setMessage(source).setPositiveButton("返回",null).show()
-        }),LinearLayout.LayoutParams(-1,dp(44)))
-        AlertDialog.Builder(this).setTitle(task.getString("title"))
-            .setView(ScrollView(this).apply { addView(form) })
-            .setPositiveButton("編輯") { _,_->showEditor(task,id) }
-            .setNeutralButton("提醒") { _,_->setReminder(task) }
-            .setNegativeButton("關閉",null).show()
+        planner.details(task)
     }
 
     private fun formatTime(at: Long) = Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault())
@@ -553,17 +530,18 @@ class MainActivity : Activity() {
                             else if(YearMonth.from(date)!=month)setTextColor(muted)
                         },LinearLayout.LayoutParams(-1,dp(26)))
                         val usedColors=mutableSetOf<Int>()
-                        tasks[date.toString()].orEmpty().sortedWith(compareBy<JSONObject> { it.optString("start_time") }.thenBy { it.getInt("id") }).forEach { task ->
+                        tasks[date.toString()].orEmpty().filter { it.isNull("hidden_by") }.sortedWith(compareBy<JSONObject> { it.optString("start_time") }.thenBy { it.getInt("id") }).forEach { task ->
                             val done=task.getInt("completed")==1
                             val time=fieldValue(task,"start_time")
-                            val title=task.getString("title")
+                            val conflictCount=task.optJSONArray("conflicts")?.length() ?: 0
+                            val title=(if(task.optBoolean("is_priority"))"★ " else "")+task.getString("title")+(if(conflictCount>0)"\n⚠ 另有${conflictCount}項撞期" else "")
                             var colorIndex=Math.floorMod(task.getInt("id"),palette.size)
                             repeat(palette.size) { if(colorIndex in usedColors)colorIndex=(colorIndex+1)%palette.size }
                             usedColors.add(colorIndex)
                             val chip=label((if(done)"✓ " else "")+(if(time.isNotEmpty())time+"\n" else "")+title,11).apply {
                                 isSingleLine=false;maxLines=Int.MAX_VALUE;ellipsize=null
                                 setTextColor(Color.WHITE);setPadding(dp(3),dp(5),dp(3),dp(5));minHeight=dp(30)
-                                val color=palette[colorIndex]
+                                val color=if(task.optBoolean("is_priority"))Color.rgb(221,76,59) else palette[colorIndex]
                                 background=surface(color,color,4);alpha=if(done).65f else 1f
                                 contentDescription=date.toString()+" "+time+" "+title+(if(done)"，已完成" else "，待辦")
                                 setOnClickListener { calendarDate=date;render();showTaskDetails(task) }
@@ -830,151 +808,21 @@ class MainActivity : Activity() {
     private fun showEditor(draft:JSONObject,taskId:Int?=null,onNext:(()->Unit)?=null) {
         if(editorOpen || busy)return
         editorOpen=true
-        val form=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(dp(18),dp(6),dp(18),dp(16)) }
-        if(taskId==null && onNext!=null && preview!=null) {
-            val imageRow=row().apply { gravity=Gravity.CENTER_VERTICAL;setPadding(0,0,0,dp(8)) }
-            imageRow.addView(ImageView(this).apply { setImageBitmap(preview);scaleType=ImageView.ScaleType.FIT_CENTER;contentDescription="活動圖片，點選放大";setOnClickListener { showImagePreview() } },LinearLayout.LayoutParams(dp(66),dp(76)))
-            imageRow.addView(quiet(button("核對原圖") { showImagePreview() }),LinearLayout.LayoutParams(0,dp(44),1f))
-            form.addView(imageRow)
+        val saved:(List<Int>)->Unit={ ids->
+            editorOpen=false;refreshTasks()
+            if(onNext!=null) { draftSavedIds.addAll(ids);onNext.invoke() }
+            else offerReminders(ids,if(taskId==null)"已加入待辦，提醒可另外設定。" else "活動已更新；若時間改變，請重新設定提醒。")
         }
-        val noteArray=draft.optJSONArray("notes")
-        val notes=(0 until (noteArray?.length() ?: 0)).map { noteArray!!.getString(it) }.distinct()
-        val important=notes.filterNot { it.contains("不同讀法") }
-        val warning=important.take(2).joinToString("\n").ifEmpty {
-            if(notes.isNotEmpty())"部分文字可能有誤，請核對名稱與地點。" else ""
-        }
-        if(warning.isNotEmpty())form.addView(label(warning,12).apply {
-            setTextColor(Color.rgb(128,91,39));setPadding(dp(10),dp(8),dp(10),dp(8));background=surface(Color.rgb(255,246,225),Color.rgb(255,246,225),10)
-        },LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(8) })
-        val inputs=linkedMapOf<String,EditText>()
-        fun field(parent:LinearLayout,key:String,caption:String,value:String=fieldValue(draft,key),hintText:String="",picker:Boolean=false):EditText {
-            parent.addView(label(caption,13,true).apply { setPadding(0,dp(9),0,dp(5)) })
-            return EditText(this).apply {
-                setText(value);hint=hintText;textSize=16f;setTextColor(blue);setHintTextColor(muted)
-                minHeight=dp(48);setPadding(dp(12),dp(10),dp(12),dp(10));background=surface(Color.WHITE,border,10)
-                if(picker) { isFocusable=false;isClickable=true;inputType=InputType.TYPE_NULL }
-                else { inputType=InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE;minLines=1;maxLines=if(key=="location")3 else 2;gravity=Gravity.TOP }
-                parent.addView(this,LinearLayout.LayoutParams(-1,-2));inputs[key]=this
-            }
-        }
-        val titleField=field(form,"title","活動名稱",hintText="輸入活動名稱")
-        val dateField=field(form,"date","活動日期",fieldValue(draft,"date").ifEmpty { fieldValue(draft,"event_date") },"點選日期",true)
-        dateField.contentDescription="活動日期，點選修改"
-        dateField.setOnClickListener { pickDate(dateField) }
-        val dateHint=label("",12).apply { setTextColor(muted);setPadding(dp(4),dp(4),0,0) };form.addView(dateHint)
-        dateField.addTextChangedListener {
-            dateHint.text=try { friendlyDate(LocalDate.parse(it.toString()).toString()) } catch(_:Exception) { "請選擇活動日期" }
-        }
-        dateField.setText(dateField.text.toString())
-        val times=row()
-        val beginColumn=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
-        val endColumn=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
-        times.addView(beginColumn,LinearLayout.LayoutParams(0,-2,1f).apply { marginEnd=dp(8) })
-        times.addView(endColumn,LinearLayout.LayoutParams(0,-2,1f))
-        val begin=field(beginColumn,"start_time","開始時間",hintText="點選時間",picker=true)
-        val end=field(endColumn,"end_time","結束時間",hintText="可不填",picker=true)
-        begin.setOnClickListener { pickTime(begin) };end.setOnClickListener { pickTime(end) }
-        begin.contentDescription="開始時間，點選修改";end.contentDescription="結束時間，點選修改"
-        form.addView(times)
-        form.addView(quiet(button("不指定時間") { begin.setText("");end.setText("") }),LinearLayout.LayoutParams(-1,dp(44)))
-        field(form,"location","地點（選填）",hintText="場館、教室或地址")
-        val expand=CheckBox(this).apply { text="分別建立日期範圍內的活動";isChecked=draft.optBoolean("expand_range",false);textSize=14f;setTextColor(blue) }
-        var endDate:EditText?=null
-        val weekdayChecks=mutableListOf<CheckBox>()
-        val advanced=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
-        var advancedToggle:Button?=null
-        if(taskId==null) {
-            val hasRange=fieldValue(draft,"end_date").isNotBlank() || fieldValue(draft,"weekdays").isNotBlank()
-            advanced.visibility=if(hasRange)View.VISIBLE else View.GONE
-            advancedToggle=quiet(button(if(hasRange)"收起多日／重複設定" else "多日或重複活動") {
-                advanced.visibility=if(advanced.visibility==View.VISIBLE)View.GONE else View.VISIBLE
-                advancedToggle?.text=if(advanced.visibility==View.VISIBLE)"收起多日／重複設定" else "多日或重複活動"
-            })
-            form.addView(advancedToggle,LinearLayout.LayoutParams(-1,dp(44)))
-            endDate=field(advanced,"end_date","到哪一天",hintText="點選結束日期",picker=true)
-            val finalDate=endDate!!
-            finalDate.setOnClickListener { pickDate(finalDate,try { LocalDate.parse(dateField.text.toString()) } catch(_:Exception) { LocalDate.now() }) }
-            advanced.addView(label("每週哪些天？不勾選代表日期範圍內每天。",12).apply { setTextColor(muted);setPadding(0,dp(10),0,dp(4)) })
-            val weekRow=row()
-            val days=fieldValue(draft,"weekdays").split(',').mapNotNull { it.trim().toIntOrNull() }.toSet()
-            "一二三四五六日".forEachIndexed { index,ch ->
-                val check=CheckBox(this).apply { text=ch.toString();textSize=12f;setPadding(0,0,0,0);minWidth=0;minimumWidth=0;isChecked=index+1 in days;contentDescription="星期$ch" }
-                weekdayChecks.add(check);weekRow.addView(check,LinearLayout.LayoutParams(0,dp(48),1f))
-            }
-            advanced.addView(weekRow);advanced.addView(expand)
-            advanced.addView(label("會建立多筆獨立活動，之後可逐筆編輯。",12).apply { setTextColor(muted) })
-            advanced.addView(quiet(button("改為單次活動") {
-                finalDate.setText("");weekdayChecks.forEach { it.isChecked=false };expand.isChecked=false
-                advanced.visibility=View.GONE;advancedToggle?.text="多日或重複活動"
-            }),LinearLayout.LayoutParams(-1,dp(42)))
-            form.addView(advanced)
-        }
-        if(fieldValue(draft,"source_text").isNotBlank()) {
-            form.addView(quiet(button("來源文字與辨識資訊") {
-                val options=mutableListOf("查看來源文字")
-                if(onNext!=null && (ocrAlternatives?.optInt("disagreement_lines",0) ?: 0)>0)options.add("查看其他辨識結果")
-                if(notes.size>2)options.add("查看全部辨識提醒")
-                AlertDialog.Builder(this).setTitle("核對辨識內容").setItems(options.toTypedArray()) { _,which ->
-                    when(options[which]) {
-                        "查看其他辨識結果"->showOcrAlternatives()
-                        "查看全部辨識提醒"->AlertDialog.Builder(this).setTitle("辨識提醒").setMessage(notes.joinToString("\n\n")).setPositiveButton("返回",null).show()
-                        else->AlertDialog.Builder(this).setTitle("來源文字").setMessage(fieldValue(draft,"source_text")).setPositiveButton("返回",null).show()
-                    }
-                }.setNegativeButton("返回",null).show()
-            }),LinearLayout.LayoutParams(-1,dp(44)))
-        }
-        val formError=label("",13).apply { setTextColor(danger);visibility=View.GONE;setPadding(0,dp(8),0,dp(4)) };form.addView(formError)
-        val scroll=object:ScrollView(this@MainActivity) {
-            override fun onMeasure(widthMeasureSpec:Int,heightMeasureSpec:Int) {
-                val cap=(resources.displayMetrics.heightPixels*0.70).toInt()
-                val available=if(MeasureSpec.getMode(heightMeasureSpec)==MeasureSpec.UNSPECIFIED)cap else minOf(cap,MeasureSpec.getSize(heightMeasureSpec))
-                super.onMeasure(widthMeasureSpec,MeasureSpec.makeMeasureSpec(available,MeasureSpec.AT_MOST))
-            }
-        }.apply { addView(form) }
-        val title=when { taskId!=null->"編輯活動";onNext!=null->"確認活動 $draftIndex / ${drafts.size}";else->"新增活動" }
-        val dialog=AlertDialog.Builder(this).setTitle(title).setView(scroll)
-            .setPositiveButton(if(taskId!=null)"儲存變更" else "加入待辦",null)
-            .setNegativeButton(if(onNext!=null)"略過" else "取消") { _,_ -> editorOpen=false;container.post { onNext?.invoke() } }.create()
-        dialog.setOnDismissListener { editorOpen=false }
-        dialog.setOnCancelListener {
+        val close:()->Unit={
+            editorOpen=false
             if(onNext!=null && draftSavedIds.isNotEmpty()) {
                 offerReminders(draftSavedIds.toList(),"已保留 ${draftSavedIds.size} 個活動。")
                 draftSavedIds.clear()
             }
         }
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                formError.visibility=View.GONE
-                if(titleField.text.toString().isBlank()) { titleField.error="請填活動名稱";titleField.requestFocus();return@setOnClickListener }
-                try { LocalDate.parse(dateField.text.toString()) } catch(_:Exception) {
-                    dateField.error="請選擇有效日期";formError.text="請選擇活動日期。";formError.visibility=View.VISIBLE;scroll.smoothScrollTo(0,dateField.top);return@setOnClickListener
-                }
-                try {
-                    val payload=JSONObject()
-                    inputs.forEach { (key,value)->payload.put(key,value.text.toString().trim()) }
-                    val weekdays=weekdayChecks.mapIndexedNotNull { index,check->if(check.isChecked)index+1 else null }.joinToString(",")
-                    if(taskId==null)payload.put("weekdays",weekdays)
-                    payload.put("confirmed",true).put("expand_range",expand.isChecked).put("source_text",fieldValue(draft,"source_text"))
-                    val result=if(taskId==null)Core.objectCall(this,"save_task",payload.toString()) else Core.objectCall(this,"update_task",taskId,payload.toString())
-                    ReminderScheduler.cancel(this,result)
-                    val cancelled=result.optJSONArray("cancelled_reminders")?.length() ?: 0
-                    val ids=result.optJSONArray("task_ids")?.let { array->(0 until array.length()).map { array.getInt(it) } } ?: listOfNotNull(taskId)
-                    dialog.dismiss();editorOpen=false;refreshTasks()
-                    if(onNext!=null) { draftSavedIds.addAll(ids);onNext.invoke() }
-                    else if(taskId==null)offerReminders(ids,"已加入待辦，提醒可另外設定。")
-                    else if(cancelled>0)offerReminders(ids,"活動時間已更新，舊提醒已取消，請重新設定。")
-                    else { status.text="已儲存變更。";toast("活動已更新") }
-                } catch(failure:Exception) {
-                    formError.text=failure.message?.substringAfter("ValueError: ")?.lineSequence()?.firstOrNull()?.take(180) ?: "資料尚未完整，請確認後再試。"
-                    formError.visibility=View.VISIBLE
-                    if(taskId==null && (fieldValue(draft,"end_date").isNotBlank() || endDate?.text?.isNotBlank()==true || weekdayChecks.any { it.isChecked })) {
-                        advanced.visibility=View.VISIBLE;advancedToggle?.text="收起多日／重複設定"
-                    }
-                    formError.post { scroll.smoothScrollTo(0,formError.top) }
-                }
-            }
-        }
-        dialog.show();dialog.window?.setLayout(-1,ViewGroup.LayoutParams.WRAP_CONTENT)
+        val skip:()->Unit={ editorOpen=false;onNext?.invoke() }
+        if(taskId!=null)planner.editTask(draft,saved,close)
+        else { if(onNext!=null)draft.put("_progress","第 $draftIndex 筆，共 ${drafts.size} 筆");planner.review(draft,null,saved,skip,close) }
     }
 
     private fun pickDate(field: EditText, fallback:LocalDate=LocalDate.now()) {
