@@ -71,6 +71,9 @@ class MainActivity : Activity() {
     private var pendingReminder: Triple<Int, Long, String>? = null
     private val blue = Color.rgb(43, 61, 120)
     private lateinit var calendarPage: ScrollView
+    private lateinit var weeklyPage: ScrollView
+    private var weeklyRefresh:(()->Unit)?=null
+    private var weekStart=LocalDate.now().with(DayOfWeek.MONDAY)
     private lateinit var listFilters: View
     private val bottomButtons=mutableListOf<Button>()
     private var calendarRefresh:(()->Unit)?=null
@@ -119,22 +122,25 @@ class MainActivity : Activity() {
         container.addView(taskScroll,LinearLayout.LayoutParams(-1,0,1f))
         calendarPage=ScrollView(this).apply { visibility=View.GONE;isFillViewport=true }
         container.addView(calendarPage,LinearLayout.LayoutParams(-1,0,1f))
+        weeklyPage=ScrollView(this).apply { visibility=View.GONE;isFillViewport=true }
+        container.addView(weeklyPage,LinearLayout.LayoutParams(-1,0,1f))
         val divider=View(this).apply { setBackgroundColor(border) }
         container.addView(divider,LinearLayout.LayoutParams(-1,dp(1)))
         val navigation=row().apply { setBackgroundColor(Color.WHITE);setPadding(0,dp(4),0,0);elevation=dp(6).toFloat() }
-        listOf("✓\n待辦","▦\n日曆","＋\n新增","⋯\n更多").forEachIndexed { index,caption ->
+        listOf("✓","▦","↻","＋","⋯").forEachIndexed { index,caption ->
             val item=quiet(button(caption) {
                 if(!busy && !editorOpen)when(index) {
-                    0 -> selectBottomPage(false)
-                    1 -> { selectBottomPage(true);showCalendar() }
-                    2 -> showAddMenu()
-                    3 -> homeMenu()
+                    0 -> selectBottomPage(0)
+                    1 -> { selectBottomPage(1);showCalendar() }
+                    2 -> { selectBottomPage(2);showWeekly() }
+                    3 -> showAddMenu()
+                    4 -> homeMenu()
                 }
-            }).apply { textSize=13f;contentDescription=listOf("待辦","日曆","新增","更多")[index] }
+            }).apply { textSize=26f;contentDescription=listOf("待辦","日曆","每週","新增","更多")[index];tooltipText=contentDescription }
             navigation.addView(item,LinearLayout.LayoutParams(0,dp(62),1f));bottomButtons.add(item);actionButtons.add(item)
         }
         container.addView(navigation)
-        selectBottomPage(false)
+        selectBottomPage(0)
         ReminderScheduler.channel(this)
         try { Core.call(this,"list_tasks");refreshTasks() } catch(error:Exception) { error("無法讀取活動",error) }
         updateFilters()
@@ -145,12 +151,13 @@ class MainActivity : Activity() {
         openNotificationTask(intent)
     }
 
-    private fun selectBottomPage(calendar:Boolean) {
-        taskScroll.visibility=if(calendar)View.GONE else View.VISIBLE
-        listFilters.visibility=if(calendar)View.GONE else View.VISIBLE
-        calendarPage.visibility=if(calendar)View.VISIBLE else View.GONE
+    private fun selectBottomPage(page:Int) {
+        taskScroll.visibility=if(page==0)View.VISIBLE else View.GONE
+        listFilters.visibility=if(page==0)View.VISIBLE else View.GONE
+        calendarPage.visibility=if(page==1)View.VISIBLE else View.GONE
+        weeklyPage.visibility=if(page==2)View.VISIBLE else View.GONE
         bottomButtons.forEachIndexed { index,item ->
-            val selected=index==(if(calendar)1 else 0)
+            val selected=index==page
             item.isSelected=selected
             item.setTextColor(if(selected)blue else muted)
             item.background=surface(if(selected)Color.rgb(232,237,250) else Color.WHITE,Color.WHITE,10)
@@ -159,8 +166,8 @@ class MainActivity : Activity() {
 
     private fun showAddMenu() {
         AlertDialog.Builder(this).setTitle("新增待辦")
-            .setItems(arrayOf("匯入圖片","拍照辨識","手動新增","每週重複待辦")) { _,which ->
-                when(which) { 0->pickImage();1->takePhoto();2->manualTask();3->newWeeklyTask(if(calendarPage.visibility==View.VISIBLE)calendarDate else LocalDate.now()) }
+            .setItems(arrayOf("匯入圖片","拍照辨識","手動新增")) { _,which ->
+                when(which) { 0->pickImage();1->takePhoto();2->manualTask() }
             }.setNegativeButton("取消",null).show()
     }
 
@@ -351,6 +358,7 @@ class MainActivity : Activity() {
 
     private fun refreshTasks(resetScroll:Boolean=false) {
         calendarRefresh?.invoke()
+        weeklyRefresh?.invoke()
         if(!::tasksLayout.isInitialized)return
         try {
             val oldScroll=if(::taskScroll.isInitialized && !resetScroll)taskScroll.scrollY else 0
@@ -531,10 +539,46 @@ class MainActivity : Activity() {
         calendar.setOnDateChangeListener { _,year,month,day -> selected=LocalDate.of(year,month+1,day);calendarDate=selected;render() }
         val actions=row().apply { setPadding(0,dp(12),0,dp(8)) }
         actions.addView(button("當天新增") { preview=null;showEditor(JSONObject().put("title","").put("date",selected.toString()).put("source_text","")) },LinearLayout.LayoutParams(0,dp(48),1f))
-        actions.addView(button("每週重複") { newWeeklyTask(selected) },LinearLayout.LayoutParams(0,dp(48),1f))
         form.addView(actions)
         calendarPage.removeAllViews();calendarPage.addView(form)
         calendarRefresh={ render() };render()
+    }
+
+    private fun showWeekly() {
+        if(busy || editorOpen)return
+        val form=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(0,dp(8),0,dp(8)) }
+        form.addView(label("每週待辦",22,true))
+        val controls=row()
+        val period=label("",14,true).apply { gravity=Gravity.CENTER }
+        val days=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
+        fun render() {
+            period.text=weekStart.toString()+" — "+weekStart.plusDays(6).toString()
+            days.removeAllViews()
+            try {
+                val raw=Core.arrayCall(this,"list_tasks")
+                val tasks=(0 until raw.length()).map { raw.getJSONObject(it) }
+                for(offset in 0L..6L) {
+                    val date=weekStart.plusDays(offset)
+                    days.addView(label(friendlyDate(date.toString()),15,true).apply { setPadding(dp(4),dp(16),0,dp(6)) })
+                    val today=tasks.filter { it.getString("event_date")==date.toString() }
+                    if(today.isEmpty())days.addView(label("沒有待辦",13).apply { setTextColor(muted) })
+                    today.forEach { task ->
+                        days.addView(button((if(task.getInt("completed")==1)"✓ " else "○ ")+task.getString("title")+"\n"+fieldValue(task,"start_time").ifEmpty { "未指定時間" }) {
+                            showTaskDetails(task)
+                        },LinearLayout.LayoutParams(-1,-2))
+                    }
+                }
+            } catch(failure:Exception) { days.addView(label("無法讀取本週待辦，請重試。",14)) }
+        }
+        controls.addView(button("‹") { weekStart=weekStart.minusWeeks(1);render() }.apply { contentDescription="上一週" },LinearLayout.LayoutParams(dp(48),dp(48)))
+        controls.addView(period,LinearLayout.LayoutParams(0,dp(48),1f))
+        controls.addView(button("›") { weekStart=weekStart.plusWeeks(1);render() }.apply { contentDescription="下一週" },LinearLayout.LayoutParams(dp(48),dp(48)))
+        form.addView(controls)
+        val actions=row()
+        actions.addView(button("回到本週") { weekStart=LocalDate.now().with(DayOfWeek.MONDAY);render() },LinearLayout.LayoutParams(0,dp(48),1f))
+        actions.addView(button("新增每週重複待辦") { newWeeklyTask(if(LocalDate.now() in weekStart..weekStart.plusDays(6))LocalDate.now() else weekStart) },LinearLayout.LayoutParams(0,dp(48),1f))
+        form.addView(actions);form.addView(days)
+        weeklyPage.removeAllViews();weeklyPage.addView(form);weeklyRefresh={ render() };render()
     }
 
     private fun pickImage() {
