@@ -93,6 +93,12 @@ class Features(unittest.TestCase):
   a=self.save()[0];self.save('B');p.set_priority(self.db,a)
   p.save_event(self.db,json.dumps(dict(title='改名稱',date='2027-04-23',start_time='14:00',end_time='16:00',confirmed=True)),a)
   self.assertTrue(next(t for t in self.rows() if t['id']==a)['is_priority'])
+ def test_past_open_series_is_bounded_to_moving_year(self):
+  from datetime import date,timedelta
+  self.save(date='2012-01-01',activity_type='repeat',frequency='daily',ending='never')
+  rows=self.rows();self.assertLessEqual(len(rows),366)
+  self.assertEqual(rows[0]['event_date'],date.today().isoformat())
+  self.assertEqual(rows[-1]['event_date'],(date.today()+timedelta(days=365)).isoformat())
  def test_invalid_recurrence_atomic(self):
   with self.assertRaises(ValueError):self.save(activity_type='repeat',frequency='weekly',weekdays=[],ending='count',repeat_count=3)
   self.assertEqual(self.rows(),[])

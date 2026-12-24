@@ -1,0 +1,36 @@
+{
+  "checks": {
+    "chat_replaces_more": true,
+    "settings_in_header": true,
+    "composer_above_keyboard": true,
+    "draft_does_not_write": true,
+    "calendar_category_review": true,
+    "assistant_create_commits_once": true,
+    "讀書會_all_conflict_options": true,
+    "second_event_hidden": true,
+    "運動_all_conflict_options": true,
+    "chain_keeps_first_and_third": true,
+    "聚餐_all_conflict_options": true,
+    "four_events_no_loss": true,
+    "query_shows_hidden_events": true,
+    "delete_confirmation_no_mutation": true,
+    "delete_confirmed": true,
+    "delete_undo": true,
+    "type_switch_preserves_title": true,
+    "type_switch_preserves_weekdays": true,
+    "weekly_three_occurrences": true,
+    "weekly_series_link": true,
+    "calendar_april": true,
+    "calendar_priority_marker": true
+  },
+  "passed": true,
+  "qa_task_ids": [
+    13,
+    14,
+    15,
+    9,
+    10,
+    12,
+    11
+  ]
+}

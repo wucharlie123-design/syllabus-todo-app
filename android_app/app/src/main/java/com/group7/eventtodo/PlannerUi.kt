@@ -10,6 +10,7 @@ import android.text.InputType
 import android.view.*
 import android.view.inputmethod.InputMethodManager
 import android.widget.*
+import androidx.core.widget.addTextChangedListener
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.*
@@ -61,7 +62,7 @@ class PlannerUi(
                 fixed.add(0,form.getChildAt(form.childCount-1));form.removeViewAt(form.childCount-1)
             }
         }
-        val root=LinearLayout(activity).apply { orientation=LinearLayout.VERTICAL;setBackgroundColor(cream) }
+        val root=LinearLayout(activity).apply { orientation=LinearLayout.VERTICAL;setBackgroundColor(cream);minimumHeight=(activity.resources.displayMetrics.heightPixels*.68).toInt() }
         val scroll=ScrollView(activity).apply { addView(form);setBackgroundColor(cream) }
         root.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
         if(fixed.isNotEmpty()) {
@@ -71,7 +72,7 @@ class PlannerUi(
         }
         val dialog=AlertDialog.Builder(activity).setTitle(title).setView(root).setNegativeButton(negative) { _,_->onNegative?.invoke() }.create()
         if(positive!=null)dialog.setButton(AlertDialog.BUTTON_POSITIVE,positive) { _,_->onPositive?.invoke() }
-        dialog.show();dialog.window?.setLayout(-1,(activity.resources.displayMetrics.heightPixels*.89).toInt());dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        dialog.show();dialog.window?.setLayout(-1,ViewGroup.LayoutParams.WRAP_CONTENT);dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         return dialog
     }
     private fun datePicker(field:EditText) {
@@ -356,13 +357,41 @@ class PlannerUi(
             .setNegativeButton("完成",null).show()
     }
 
-    fun assistant() {
-        val form=box();form.add(text("問行程",22,true));form.add(text("離線行程助手 · 查詢、新增與刪除\n每次變更都會先讓你確認。",13))
-        val transcript=box();form.add(transcript)
+    fun assistantView():View {
+        val page=LinearLayout(activity).apply { orientation=LinearLayout.VERTICAL;setBackgroundColor(cream) }
+        val transcript=box()
+        val history=ScrollView(activity).apply { isFillViewport=true;addView(transcript) }
+        var sendCommand:(String)->Unit={}
+        var redraw:()->Unit={}
+        val header=row().apply { setPadding(dp(8),0,dp(8),dp(6)) }
+        header.addView(text("行程助手",19,true),LinearLayout.LayoutParams(0,-2,1f))
+        header.addView(button("＋ 新對話") {
+            AlertDialog.Builder(activity).setTitle("開始新對話？").setMessage("清除本頁對話，已儲存的活動仍會保留。")
+                .setNegativeButton("保留",null).setPositiveButton("新對話") { _,_->
+                    call("assistant","取消",assistantSession,LocalDate.now().toString())
+                    assistantSession=UUID.randomUUID().toString();chatHistory.clear();latestChat=null;redraw()
+                }.show()
+        },LinearLayout.LayoutParams(dp(112),dp(44)))
+        page.addView(header)
+        page.addView(history,LinearLayout.LayoutParams(-1,0,1f))
         fun render(response:JSONObject?=latestChat) {
             transcript.removeAllViews()
-            chatHistory.takeLast(8).forEach { (user,message)->transcript.add(text((if(user)"你：" else "助手：")+message,15).apply { if(user)setTextColor(accent) }) }
-            if(response==null)return
+            if(chatHistory.isEmpty()) {
+                transcript.add(text("想查詢或安排什麼？",23,true).apply { gravity=Gravity.CENTER;setPadding(0,dp(45),0,dp(14)) })
+                transcript.add(text("問行程、建立草稿，或找出撞期活動。",14).apply { gravity=Gravity.CENTER;setTextColor(muted) })
+                listOf("明天有什麼行程","下週有哪些待辦","查看撞期").forEach { prompt->transcript.add(button(prompt) { sendCommand(prompt) }) }
+            }
+            chatHistory.takeLast(40).forEach { (user,message)->
+                val wrapper=LinearLayout(activity).apply { gravity=if(user)Gravity.END else Gravity.START;setPadding(0,dp(4),0,dp(6)) }
+                val bubble=text(message,16).apply {
+                    maxWidth=(activity.resources.displayMetrics.widthPixels*.78).toInt()
+                    setPadding(dp(14),dp(10),dp(14),dp(10))
+                    background=bg(if(user)Color.rgb(255,231,223) else Color.WHITE,if(user)Color.rgb(255,231,223) else line)
+                    contentDescription=(if(user)"你的訊息：" else "助手回覆：")+message
+                }
+                wrapper.addView(bubble);transcript.add(wrapper)
+            }
+            if(response==null) { history.post { history.fullScroll(View.FOCUS_DOWN) };return }
             val tasks=response.optJSONArray("tasks") ?: JSONArray()
             val kind=response.optString("kind")
             for(i in 0 until tasks.length()) {
@@ -388,11 +417,18 @@ class PlannerUi(
             if(kind=="delete")transcript.add(button("確認刪除",true) {
                 try { val r=call("assistant","確認刪除",assistantSession,LocalDate.now().toString());ReminderScheduler.cancel(activity,r);changed();chatHistory.add(false to r.getString("message"));latestChat=r;render(r) } catch(e:Exception) { failure(e) }
             })
+            if(kind in listOf("draft","delete","choose_delete"))transcript.add(button("取消這次操作") { sendCommand("取消") })
             if(kind=="deleted" && response.has("undo_token"))transcript.add(button("復原刪除") {
                 try { call("undo_delete",response.getString("undo_token"));changed();latestChat=null;chatHistory.add(false to "活動已復原；提醒需重新設定。");render(null) } catch(e:Exception) { failure(e) }
             })
+            history.post { history.fullScroll(View.FOCUS_DOWN) }
         }
-        val input=EditText(activity).apply { hint="例如：新增明天15:00讀書會";contentDescription="行程助手輸入";textSize=16f;minHeight=dp(56);setTextColor(ink);inputType=InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE }
+        val composer=row().apply { setPadding(dp(8),dp(7),dp(8),dp(4)) }
+        val input=EditText(activity).apply {
+            hint="詢問或安排活動…";contentDescription="行程助手輸入";textSize=16f;minHeight=dp(52);setTextColor(ink)
+            maxLines=4;setPadding(dp(14),dp(10),dp(14),dp(10));background=bg(Color.WHITE,line)
+            inputType=InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        }
         fun send(message:String) {
             if(message.isBlank())return
             try {
@@ -401,10 +437,14 @@ class PlannerUi(
                 assistantSession=r.getString("session_id");chatHistory.add(true to message);chatHistory.add(false to r.getString("message"));latestChat=r;input.text.clear();render(r)
             } catch(e:Exception) { failure(e) }
         }
-        form.add(input)
-        form.add(button("送出",true) { send(input.text.toString()) })
-        val shortcuts=row();listOf("明天有什麼行程","查看撞期","取消").forEach { title->shortcuts.addView(button(title) { send(title) },LinearLayout.LayoutParams(0,dp(52),1f)) };form.add(shortcuts)
-        form.add(text("新增：新增明天15:00–17:00讀書會\n刪除：刪除明天的讀書會\n支援今天、明天、下週、完整日期；複雜規則請用表單。",12).apply { setTextColor(muted) })
-        render();sheet("離線行程助手",form)
+        sendCommand={ send(it) }
+        redraw={ render(latestChat) }
+        composer.addView(input,LinearLayout.LayoutParams(0,-2,1f).apply { marginEnd=dp(8) })
+        val send=button("↑",true) { send(input.text.toString()) }.apply { contentDescription="送出";textSize=24f;isEnabled=false;alpha=.45f }
+        input.addTextChangedListener { send.isEnabled=!it.isNullOrBlank();send.alpha=if(send.isEnabled)1f else .45f }
+        composer.addView(send,LinearLayout.LayoutParams(dp(52),dp(52)))
+        page.addView(composer)
+        page.addView(text("離線處理 · 活動變更前會先請你確認",11).apply { gravity=Gravity.CENTER;setTextColor(muted);setPadding(0,0,0,dp(6)) })
+        render();return page
     }
 }

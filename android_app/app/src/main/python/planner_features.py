@@ -51,9 +51,13 @@ def _overlap(a, b):
 
 def enrich(path, rows):
     all_rows = _tasks(path)
-    accepted, hidden = [], {}
+    accepted_by_day, hidden = {}, {}
+    by_day = {}
+    for item in all_rows:
+        by_day.setdefault(item['event_date'], []).append(item)
     # A rejected middle event cannot suppress a non-overlapping third event.
     for task in sorted(all_rows, key=lambda t: (-t['priority_rank'], t['id'])):
+        accepted = accepted_by_day.setdefault(task['event_date'], [])
         blockers = [x for x in accepted if x['priority_rank'] > 0 and _overlap(x, task)]
         if blockers:
             hidden[task['id']] = blockers[0]['id']
@@ -66,8 +70,8 @@ def enrich(path, rows):
         row['conflicts'] = [dict(id=t['id'], title=t['title'], event_date=t['event_date'],
                                  start_time=t['start_time'], end_time=t['end_time'],
                                  overlap_minutes=_overlap(row, t))
-                            for t in all_rows if _overlap(row, t)]
-        row['uncertain_count'] = sum(1 for t in all_rows if t['id'] != row['id']
+                            for t in by_day.get(row['event_date'], []) if _overlap(row, t)]
+        row['uncertain_count'] = sum(1 for t in by_day.get(row['event_date'], []) if t['id'] != row['id']
             and t['event_date'] == row['event_date'] and not t['completed'] and not row['completed']
             and not all(x.get('start_time') and x.get('end_time') for x in (row, t)))
         row['is_priority'] = row['priority_rank'] > 0 and not row['hidden_by']
@@ -125,7 +129,8 @@ def _dates(rule, horizon=None):
     limit = date.fromisoformat(rule['until']) if rule.get('until') else start+timedelta(days=366*31)
     if rule['ending'] == 'never':
         limit = max(start, date.today())+timedelta(days=365) if horizon is None else horizon
-    current, result = start, []
+    current = max(start, date.today()) if rule["ending"] == "never" else start
+    result = []
     while current <= limit:
         match = rule['frequency'] == 'daily' or (rule['frequency'] == 'weekly' and current.isoweekday() in rule['weekdays']) or (
             rule['frequency'] == 'monthly' and current.day == min(start.day, calendar.monthrange(current.year, current.month)[1]))

@@ -72,6 +72,7 @@ class MainActivity : Activity() {
     private val blue = Color.rgb(16, 43, 82)
     private lateinit var calendarPage: ScrollView
     private lateinit var weeklyPage: ScrollView
+    private lateinit var assistantPage: android.widget.FrameLayout
     private var weeklyRefresh:(()->Unit)?=null
     private var weekStart=LocalDate.now().with(DayOfWeek.MONDAY)
     private lateinit var listFilters: View
@@ -100,7 +101,7 @@ class MainActivity : Activity() {
         brand.addView(label("SnaPlan",26,true))
         brand.addView(label("把活動圖片，整理成你的行程",12).apply { setTextColor(muted) })
         heading.addView(brand,LinearLayout.LayoutParams(0,-2,1f))
-        heading.addView(quiet(button("問行程") { if(!busy && !editorOpen)planner.assistant() }).apply { contentDescription="離線行程助手" },LinearLayout.LayoutParams(dp(90),dp(48)))
+        heading.addView(quiet(button("⚙") { if(!busy && !editorOpen)homeMenu() }).apply { contentDescription="工具與設定";textSize=24f },LinearLayout.LayoutParams(dp(52),dp(48)))
         container.addView(heading)
         permissions=label("",12).apply { gravity=Gravity.END;setOnClickListener { permissionSettings() };setPadding(0,dp(4),0,dp(4)) }
         container.addView(permissions)
@@ -126,19 +127,26 @@ class MainActivity : Activity() {
         container.addView(calendarPage,LinearLayout.LayoutParams(-1,0,1f))
         weeklyPage=ScrollView(this).apply { visibility=View.GONE;isFillViewport=true }
         container.addView(weeklyPage,LinearLayout.LayoutParams(-1,0,1f))
+        assistantPage=android.widget.FrameLayout(this).apply { visibility=View.GONE }
+        container.addView(assistantPage,LinearLayout.LayoutParams(-1,0,1f))
         val divider=View(this).apply { setBackgroundColor(border) }
         container.addView(divider,LinearLayout.LayoutParams(-1,dp(1)))
-        val navigation=row().apply { setBackgroundColor(Color.WHITE);setPadding(0,dp(4),0,0);elevation=dp(6).toFloat() }
-        listOf("✓","▦","↻","＋","⋯").forEachIndexed { index,caption ->
+        val navigation=row().apply { isBaselineAligned=false;setBackgroundColor(Color.WHITE);setPadding(0,dp(4),0,0);elevation=dp(6).toFloat() }
+        listOf("✓","▦","↻","＋","").forEachIndexed { index,caption ->
             val item=quiet(button(caption) {
                 if(!busy && !editorOpen)when(index) {
                     0 -> selectBottomPage(0)
                     1 -> { selectBottomPage(1);showCalendar() }
                     2 -> { selectBottomPage(2);showWeekly() }
                     3 -> showAddMenu()
-                    4 -> homeMenu()
+                    4 -> { selectBottomPage(4);if(assistantPage.childCount==0)assistantPage.addView(planner.assistantView()) }
                 }
-            }).apply { textSize=26f;contentDescription=listOf("待辦","日曆","每週","新增","更多")[index];tooltipText=contentDescription }
+            }).apply { textSize=26f;contentDescription=listOf("待辦","日曆","每週","新增","對話")[index];tooltipText=contentDescription
+                if(index==4) {
+                    val icon=getDrawable(R.drawable.ic_chat)?.mutate();icon?.setTint(muted);icon?.setBounds(0,0,dp(27),dp(27))
+                    setCompoundDrawables(icon,null,null,null)
+                }
+            }
             navigation.addView(item,LinearLayout.LayoutParams(0,dp(62),1f));bottomButtons.add(item);actionButtons.add(item)
         }
         container.addView(navigation)
@@ -158,10 +166,14 @@ class MainActivity : Activity() {
         listFilters.visibility=if(page==0)View.VISIBLE else View.GONE
         calendarPage.visibility=if(page==1)View.VISIBLE else View.GONE
         weeklyPage.visibility=if(page==2)View.VISIBLE else View.GONE
+        assistantPage.visibility=if(page==4)View.VISIBLE else View.GONE
+        permissions.visibility=if(page==4)View.GONE else View.VISIBLE
+        status.visibility=if(page==4)View.GONE else View.VISIBLE
         bottomButtons.forEachIndexed { index,item ->
             val selected=index==page
             item.isSelected=selected
             item.setTextColor(if(selected)blue else muted)
+            if(index==4)item.compoundDrawables[0]?.setTint(if(selected)Color.rgb(255,98,82) else muted)
             item.background=surface(if(selected)Color.rgb(255,232,225) else Color.WHITE,Color.WHITE,10)
         }
     }
@@ -175,7 +187,7 @@ class MainActivity : Activity() {
 
     private fun homeMenu() {
         if(busy || editorOpen)return
-        AlertDialog.Builder(this).setTitle("更多功能")
+        AlertDialog.Builder(this).setTitle("工具與設定")
             .setItems(arrayOf("貼上活動文字","查看／修正辨識文字","提醒設定","雲端 AI 設定（自備金鑰）")) { _,which ->
                 when(which) { 0->pasteText();1->reviewOcrText();2->permissionSettings();3->cloudSettings() }
             }.setNegativeButton("關閉",null).show()

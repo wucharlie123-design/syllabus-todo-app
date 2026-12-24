@@ -10,9 +10,9 @@ android {
         manifestPlaceholders["appLabel"] = if (providers.gradleProperty("qaApp").isPresent) "SnaPlan 驗收測試" else "SnaPlan"
         minSdk = 28
         targetSdk = 35
-        testInstrumentationRunner = "com.group7.eventtodo.QualityProbe"
-        versionCode = 15
-        versionName = "0.8.0-planner-assistant"
+        testInstrumentationRunner = if (providers.gradleProperty("plannerUiTest").isPresent) "com.group7.eventtodo.PlannerDeviceProbe" else "com.group7.eventtodo.QualityProbe"
+        versionCode = 16
+        versionName = "0.8.1-chat-tab"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
     if (providers.gradleProperty("qaApp").isPresent) {
