@@ -107,6 +107,12 @@ class MainActivity : Activity() {
         permissions=label("",12).apply { gravity=Gravity.END;setOnClickListener { permissionSettings() };setPadding(dp(8),dp(8),0,dp(8)) }
         utility.addView(permissions,LinearLayout.LayoutParams(0,-2,1f))
         container.addView(utility)
+        val planning=row()
+        val calendar=button("日曆") { showCalendar() }
+        val weekly=button("每週重複待辦") { newWeeklyTask(LocalDate.now()) }
+        planning.addView(calendar,LinearLayout.LayoutParams(0,dp(44),1f).apply { marginEnd=dp(8) })
+        planning.addView(weekly,LinearLayout.LayoutParams(0,dp(44),1f))
+        actionButtons.addAll(listOf(calendar,weekly));container.addView(planning)
         status=label("",13).apply { setTextColor(muted);setPadding(0,dp(4),0,dp(6)) }
         val activityStatus=row().apply { gravity=Gravity.CENTER_VERTICAL }
         progress=ProgressBar(this,null,android.R.attr.progressBarStyleSmall).apply { visibility=View.GONE;isIndeterminate=true }
@@ -465,6 +471,52 @@ class MainActivity : Activity() {
         showEditor(JSONObject().put("title","").put("date","").put("source_text",""))
     }
 
+    private fun newWeeklyTask(start:LocalDate) {
+        if(busy || editorOpen)return
+        preview=null
+        showEditor(JSONObject().put("title","").put("date",start.toString())
+            .put("end_date",start.plusWeeks(4).toString()).put("weekdays",start.dayOfWeek.value.toString())
+            .put("expand_range",true).put("source_text",""))
+    }
+
+    private fun showCalendar() {
+        if(busy || editorOpen)return
+        var selected=LocalDate.now()
+        val form=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(dp(12),dp(4),dp(12),dp(8)) }
+        val calendar=CalendarView(this).apply { firstDayOfWeek=java.util.Calendar.MONDAY }
+        form.addView(calendar,LinearLayout.LayoutParams(-1,dp(300)))
+        val dayHeading=label("",15,true);form.addView(dayHeading)
+        val list=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL };form.addView(list)
+        val dialog=AlertDialog.Builder(this).setTitle("待辦日曆")
+            .setView(ScrollView(this).apply { addView(form) })
+            .setNegativeButton("關閉",null).setNeutralButton("每週重複",null).setPositiveButton("當天新增",null).create()
+        fun render() {
+            list.removeAllViews()
+            try {
+                val rows=Core.arrayCall(this,"list_tasks")
+                val tasks=(0 until rows.length()).map { rows.getJSONObject(it) }.filter { it.getString("event_date")==selected.toString() }
+                dayHeading.text=friendlyDate(selected.toString())+" · ${tasks.size} 筆"
+                if(tasks.isEmpty())list.addView(label("這一天還沒有待辦，可點「當天新增」。",14))
+                tasks.forEach { task ->
+                    val done=task.getInt("completed")==1
+                    val time=fieldValue(task,"start_time").ifEmpty { "未指定時間" }
+                    list.addView(button((if(done)"✓ 已完成" else "○ 待辦")+" · "+time+"\n"+task.getString("title")) {
+                        dialog.dismiss();showTaskDetails(task)
+                    },LinearLayout.LayoutParams(-1,-2))
+                }
+            } catch(failure:Exception) { list.addView(label("無法讀取待辦，請關閉後重試。",14)) }
+        }
+        calendar.setOnDateChangeListener { _,year,month,day -> selected=LocalDate.of(year,month+1,day);render() }
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                dialog.dismiss();preview=null;showEditor(JSONObject().put("title","").put("date",selected.toString()).put("source_text",""))
+            }
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener { dialog.dismiss();newWeeklyTask(selected) }
+            render()
+        }
+        dialog.show();dialog.window?.setLayout(-1,(resources.displayMetrics.heightPixels*.85).toInt())
+    }
+
     private fun pickImage() {
         if (busy || editorOpen) return
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
@@ -721,7 +773,7 @@ class MainActivity : Activity() {
         form.addView(times)
         form.addView(quiet(button("不指定時間") { begin.setText("");end.setText("") }),LinearLayout.LayoutParams(-1,dp(44)))
         field(form,"location","地點（選填）",hintText="場館、教室或地址")
-        val expand=CheckBox(this).apply { text="分別建立日期範圍內的活動";textSize=14f;setTextColor(blue) }
+        val expand=CheckBox(this).apply { text="分別建立日期範圍內的活動";isChecked=draft.optBoolean("expand_range",false);textSize=14f;setTextColor(blue) }
         var endDate:EditText?=null
         val weekdayChecks=mutableListOf<CheckBox>()
         val advanced=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }

@@ -42,6 +42,15 @@ class MobileCoreTests(unittest.TestCase):
     def test_weekdays_and_multiday_camp(self):
         ids=self.save(date='2012-07-12',end_date='2012-07-31',weekdays='1,2,3,4,5',expand_range=True)
         self.assertEqual(len(ids),14)
+    def test_weekly_cross_year_occurrences_are_independent(self):
+        ids=self.save(date='2026-12-24',end_date='2027-01-21',weekdays='4',expand_range=True)
+        self.assertEqual([self.task(i)['event_date'] for i in ids],
+                         ['2026-12-24','2026-12-31','2027-01-07','2027-01-14','2027-01-21'])
+        core.set_completed(self.path,ids[0],True)
+        core.initialize(self.path)
+        self.assertEqual(self.task(ids[0])['completed'],1)
+        self.assertTrue(all(self.task(i)['completed']==0 for i in ids[1:]))
+
     def test_long_or_reverse_range_rejected(self):
         for fields in ({'end_date':'2027-04-22','expand_range':True},{'end_date':'2029-04-23','expand_range':True}):
             with self.subTest(fields=fields),self.assertRaises(ValueError): self.save(**fields)

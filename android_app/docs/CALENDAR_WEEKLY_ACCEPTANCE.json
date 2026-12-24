@@ -1,0 +1,18 @@
+{
+  "device": "Samsung A51 Android13",
+  "weekly_dates": [
+    "2026-12-24",
+    "2026-12-31",
+    "2027-01-07",
+    "2027-01-14",
+    "2027-01-21"
+  ],
+  "calendar_today_shows_task": true,
+  "calendar_opens_task": true,
+  "formal_app_updated": false,
+  "empty_day_shows_zero": true,
+  "other_occurrence_day_shows_task": true,
+  "new_task_uses_selected_calendar_day": true,
+  "python_tests_passed": 85,
+  "build_and_lint_passed": true
+}
