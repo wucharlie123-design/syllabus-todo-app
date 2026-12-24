@@ -514,34 +514,75 @@ class MainActivity : Activity() {
 
     private fun showCalendar() {
         if(busy || editorOpen)return
-        var selected=calendarDate
-        val form=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(dp(12),dp(4),dp(12),dp(8)) }
-        val calendar=CalendarView(this).apply { firstDayOfWeek=java.util.Calendar.MONDAY;date=selected.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli() }
-        form.addView(calendar,LinearLayout.LayoutParams(-1,dp(300)))
-        val dayHeading=label("",15,true);form.addView(dayHeading)
-        val list=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL };form.addView(list)
+        var month=YearMonth.from(calendarDate)
+        val form=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(0,dp(6),0,dp(8)) }
+        val header=row().apply { gravity=Gravity.CENTER_VERTICAL }
+        val monthTitle=label("",20,true)
+        val grid=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
+        val selectedLabel=label("",14,true).apply { setPadding(dp(4),dp(12),0,dp(8)) }
+        val palette=intArrayOf(Color.rgb(39,92,146),Color.rgb(42,111,80),Color.rgb(121,70,143),Color.rgb(165,91,25),Color.rgb(163,61,68),Color.rgb(44,113,127))
         fun render() {
-            list.removeAllViews()
+            monthTitle.text="${month.year}年${month.monthValue}月"
+            selectedLabel.text="已選："+friendlyDate(calendarDate.toString())
+            grid.removeAllViews()
             try {
-                val rows=Core.arrayCall(this,"list_tasks")
-                val tasks=(0 until rows.length()).map { rows.getJSONObject(it) }.filter { it.getString("event_date")==selected.toString() }
-                dayHeading.text=friendlyDate(selected.toString())+" · ${tasks.size} 筆"
-                if(tasks.isEmpty())list.addView(label("這一天還沒有待辦，可點「當天新增」。",14))
-                tasks.forEach { task ->
-                    val done=task.getInt("completed")==1
-                    val time=fieldValue(task,"start_time").ifEmpty { "未指定時間" }
-                    list.addView(button((if(done)"✓ 已完成" else "○ 待辦")+" · "+time+"\n"+task.getString("title")) {
-                        showTaskDetails(task)
-                    },LinearLayout.LayoutParams(-1,-2))
+                val raw=Core.arrayCall(this,"list_tasks")
+                val tasks=(0 until raw.length()).map { raw.getJSONObject(it) }.groupBy { it.getString("event_date") }
+                val weekdayRow=row()
+                "一二三四五六日".forEach { day -> weekdayRow.addView(label(day.toString(),12,true).apply { gravity=Gravity.CENTER;setTextColor(muted) },LinearLayout.LayoutParams(0,dp(28),1f)) }
+                grid.addView(weekdayRow)
+                val first=month.atDay(1)
+                val start=first.minusDays((first.dayOfWeek.value-1).toLong())
+                val weeks=(first.dayOfWeek.value-1+month.lengthOfMonth()+6)/7
+                for(week in 0 until weeks) {
+                    val line=row().apply { gravity=Gravity.TOP }
+                    for(day in 0..6) {
+                        val date=start.plusDays((week*7+day).toLong())
+                        val cell=LinearLayout(this).apply {
+                            orientation=LinearLayout.VERTICAL;minimumHeight=dp(72)
+                            setPadding(dp(2),dp(3),dp(2),dp(3));background=surface(Color.WHITE,border,0)
+                            importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                            setOnClickListener { calendarDate=date;if(YearMonth.from(date)!=month)month=YearMonth.from(date);render() }
+                        }
+                        cell.addView(label(date.dayOfMonth.toString(),12,true).apply {
+                            contentDescription=date.toString()+"，點選日期"
+                            setOnClickListener { calendarDate=date;if(YearMonth.from(date)!=month)month=YearMonth.from(date);render() }
+                            gravity=Gravity.CENTER
+                            if(date==calendarDate) { setTextColor(Color.WHITE);background=surface(blue,blue,12) }
+                            else if(date==LocalDate.now())setTextColor(blue)
+                            else if(YearMonth.from(date)!=month)setTextColor(muted)
+                        },LinearLayout.LayoutParams(-1,dp(26)))
+                        val usedColors=mutableSetOf<Int>()
+                        tasks[date.toString()].orEmpty().sortedWith(compareBy<JSONObject> { it.optString("start_time") }.thenBy { it.getInt("id") }).forEach { task ->
+                            val done=task.getInt("completed")==1
+                            val time=fieldValue(task,"start_time")
+                            val title=task.getString("title")
+                            var colorIndex=Math.floorMod(task.getInt("id"),palette.size)
+                            repeat(palette.size) { if(colorIndex in usedColors)colorIndex=(colorIndex+1)%palette.size }
+                            usedColors.add(colorIndex)
+                            val chip=label((if(done)"✓ " else "")+(if(time.isNotEmpty())time+"\n" else "")+title,11).apply {
+                                isSingleLine=false;maxLines=Int.MAX_VALUE;ellipsize=null
+                                setTextColor(Color.WHITE);setPadding(dp(3),dp(5),dp(3),dp(5));minHeight=dp(30)
+                                val color=palette[colorIndex]
+                                background=surface(color,color,4);alpha=if(done).65f else 1f
+                                contentDescription=date.toString()+" "+time+" "+title+(if(done)"，已完成" else "，待辦")
+                                setOnClickListener { calendarDate=date;render();showTaskDetails(task) }
+                            }
+                            cell.addView(chip,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(3) })
+                        }
+                        line.addView(cell,LinearLayout.LayoutParams(0,-1,1f))
+                    }
+                    grid.addView(line,LinearLayout.LayoutParams(-1,-2))
                 }
-            } catch(failure:Exception) { list.addView(label("無法讀取待辦，請關閉後重試。",14)) }
+            } catch(failure:Exception) { grid.addView(label("無法讀取月曆，請重試。",14)) }
         }
-        calendar.setOnDateChangeListener { _,year,month,day -> selected=LocalDate.of(year,month+1,day);calendarDate=selected;render() }
-        val actions=row().apply { setPadding(0,dp(12),0,dp(8)) }
-        actions.addView(button("當天新增") { preview=null;showEditor(JSONObject().put("title","").put("date",selected.toString()).put("source_text","")) },LinearLayout.LayoutParams(0,dp(48),1f))
-        form.addView(actions)
-        calendarPage.removeAllViews();calendarPage.addView(form)
-        calendarRefresh={ render() };render()
+        header.addView(monthTitle,LinearLayout.LayoutParams(0,dp(48),1f))
+        header.addView(button("今天") { calendarDate=LocalDate.now();month=YearMonth.from(calendarDate);render();calendarPage.smoothScrollTo(0,0) },LinearLayout.LayoutParams(dp(60),dp(48)))
+        header.addView(button("‹") { month=month.minusMonths(1);render();calendarPage.smoothScrollTo(0,0) }.apply { contentDescription="上一個月" },LinearLayout.LayoutParams(dp(44),dp(48)))
+        header.addView(button("›") { month=month.plusMonths(1);render();calendarPage.smoothScrollTo(0,0) }.apply { contentDescription="下一個月" },LinearLayout.LayoutParams(dp(44),dp(48)))
+        form.addView(header);form.addView(grid);form.addView(selectedLabel)
+        form.addView(button("為所選日期新增待辦") { preview=null;showEditor(JSONObject().put("title","").put("date",calendarDate.toString()).put("source_text","")) },LinearLayout.LayoutParams(-1,dp(48)))
+        calendarPage.removeAllViews();calendarPage.addView(form);calendarRefresh={ render() };render()
     }
 
     private fun showWeekly() {
