@@ -11,8 +11,8 @@ android {
         minSdk = 28
         targetSdk = 35
         testInstrumentationRunner = "com.group7.eventtodo.QualityProbe"
-        versionCode = 11
-        versionName = "0.7.0-calendar"
+        versionCode = 12
+        versionName = "0.7.1-navigation"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
     if (providers.gradleProperty("qaApp").isPresent) {

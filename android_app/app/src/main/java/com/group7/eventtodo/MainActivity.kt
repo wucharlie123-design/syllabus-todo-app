@@ -70,6 +70,11 @@ class MainActivity : Activity() {
     private var lastImageOcrMs: Long? = null
     private var pendingReminder: Triple<Int, Long, String>? = null
     private val blue = Color.rgb(43, 61, 120)
+    private lateinit var calendarPage: ScrollView
+    private lateinit var listFilters: View
+    private val bottomButtons=mutableListOf<Button>()
+    private var calendarRefresh:(()->Unit)?=null
+    private var calendarDate=LocalDate.now()
     private val cream = Color.rgb(248, 245, 237)
 
     override fun onCreate(state: Bundle?) {
@@ -91,28 +96,9 @@ class MainActivity : Activity() {
         brand.addView(label("SnaPlan",26,true))
         brand.addView(label("把活動圖片，整理成你的行程",12).apply { setTextColor(muted) })
         heading.addView(brand,LinearLayout.LayoutParams(0,-2,1f))
-        val more=button("更多") { homeMenu() }.apply { contentDescription="更多功能與提醒設定" }
-        heading.addView(more,LinearLayout.LayoutParams(dp(64),dp(44)));actionButtons.add(more)
         container.addView(heading)
-        val actions=row().apply { setPadding(0,dp(12),0,0) }
-        val import=primary(button("匯入圖片") { pickImage() })
-        val camera=button("拍照辨識") { takePhoto() }
-        actions.addView(import,LinearLayout.LayoutParams(0,dp(50),1f).apply { marginEnd=dp(8) })
-        actions.addView(camera,LinearLayout.LayoutParams(0,dp(50),1f))
-        actionButtons.addAll(listOf(import,camera))
-        container.addView(actions)
-        val utility=row().apply { gravity=Gravity.CENTER_VERTICAL }
-        val manual=quiet(button("＋ 手動新增") { manualTask() })
-        utility.addView(manual,LinearLayout.LayoutParams(0,dp(42),1f));actionButtons.add(manual)
-        permissions=label("",12).apply { gravity=Gravity.END;setOnClickListener { permissionSettings() };setPadding(dp(8),dp(8),0,dp(8)) }
-        utility.addView(permissions,LinearLayout.LayoutParams(0,-2,1f))
-        container.addView(utility)
-        val planning=row()
-        val calendar=button("日曆") { showCalendar() }
-        val weekly=button("每週重複待辦") { newWeeklyTask(LocalDate.now()) }
-        planning.addView(calendar,LinearLayout.LayoutParams(0,dp(44),1f).apply { marginEnd=dp(8) })
-        planning.addView(weekly,LinearLayout.LayoutParams(0,dp(44),1f))
-        actionButtons.addAll(listOf(calendar,weekly));container.addView(planning)
+        permissions=label("",12).apply { gravity=Gravity.END;setOnClickListener { permissionSettings() };setPadding(0,dp(4),0,dp(4)) }
+        container.addView(permissions)
         status=label("",13).apply { setTextColor(muted);setPadding(0,dp(4),0,dp(6)) }
         val activityStatus=row().apply { gravity=Gravity.CENTER_VERTICAL }
         progress=ProgressBar(this,null,android.R.attr.progressBarStyleSmall).apply { visibility=View.GONE;isIndeterminate=true }
@@ -126,10 +112,29 @@ class MainActivity : Activity() {
             filters.addView(item,LinearLayout.LayoutParams(0,dp(42),1f).apply { if(index<2)marginEnd=dp(6) })
             filterButtons.add(item)
         }
+        listFilters=filters
         container.addView(filters)
         tasksLayout=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
         taskScroll=ScrollView(this).apply { isFillViewport=true;addView(tasksLayout) }
         container.addView(taskScroll,LinearLayout.LayoutParams(-1,0,1f))
+        calendarPage=ScrollView(this).apply { visibility=View.GONE;isFillViewport=true }
+        container.addView(calendarPage,LinearLayout.LayoutParams(-1,0,1f))
+        val divider=View(this).apply { setBackgroundColor(border) }
+        container.addView(divider,LinearLayout.LayoutParams(-1,dp(1)))
+        val navigation=row().apply { setBackgroundColor(Color.WHITE);setPadding(0,dp(4),0,0);elevation=dp(6).toFloat() }
+        listOf("✓\n待辦","▦\n日曆","＋\n新增","⋯\n更多").forEachIndexed { index,caption ->
+            val item=quiet(button(caption) {
+                if(!busy && !editorOpen)when(index) {
+                    0 -> selectBottomPage(false)
+                    1 -> { selectBottomPage(true);showCalendar() }
+                    2 -> showAddMenu()
+                    3 -> homeMenu()
+                }
+            }).apply { textSize=13f;contentDescription=listOf("待辦","日曆","新增","更多")[index] }
+            navigation.addView(item,LinearLayout.LayoutParams(0,dp(62),1f));bottomButtons.add(item);actionButtons.add(item)
+        }
+        container.addView(navigation)
+        selectBottomPage(false)
         ReminderScheduler.channel(this)
         try { Core.call(this,"list_tasks");refreshTasks() } catch(error:Exception) { error("無法讀取活動",error) }
         updateFilters()
@@ -138,6 +143,25 @@ class MainActivity : Activity() {
             if(saved.exists())lastOcrText=JSONObject(saved.readText()).optString("text")
         } catch(_:Exception) {}
         openNotificationTask(intent)
+    }
+
+    private fun selectBottomPage(calendar:Boolean) {
+        taskScroll.visibility=if(calendar)View.GONE else View.VISIBLE
+        listFilters.visibility=if(calendar)View.GONE else View.VISIBLE
+        calendarPage.visibility=if(calendar)View.VISIBLE else View.GONE
+        bottomButtons.forEachIndexed { index,item ->
+            val selected=index==(if(calendar)1 else 0)
+            item.isSelected=selected
+            item.setTextColor(if(selected)blue else muted)
+            item.background=surface(if(selected)Color.rgb(232,237,250) else Color.WHITE,Color.WHITE,10)
+        }
+    }
+
+    private fun showAddMenu() {
+        AlertDialog.Builder(this).setTitle("新增待辦")
+            .setItems(arrayOf("匯入圖片","拍照辨識","手動新增","每週重複待辦")) { _,which ->
+                when(which) { 0->pickImage();1->takePhoto();2->manualTask();3->newWeeklyTask(if(calendarPage.visibility==View.VISIBLE)calendarDate else LocalDate.now()) }
+            }.setNegativeButton("取消",null).show()
     }
 
     private fun homeMenu() {
@@ -326,6 +350,7 @@ class MainActivity : Activity() {
     private fun fieldValue(json: JSONObject, name: String) = if (json.isNull(name)) "" else json.optString(name, "")
 
     private fun refreshTasks(resetScroll:Boolean=false) {
+        calendarRefresh?.invoke()
         if(!::tasksLayout.isInitialized)return
         try {
             val oldScroll=if(::taskScroll.isInitialized && !resetScroll)taskScroll.scrollY else 0
@@ -481,15 +506,12 @@ class MainActivity : Activity() {
 
     private fun showCalendar() {
         if(busy || editorOpen)return
-        var selected=LocalDate.now()
+        var selected=calendarDate
         val form=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(dp(12),dp(4),dp(12),dp(8)) }
-        val calendar=CalendarView(this).apply { firstDayOfWeek=java.util.Calendar.MONDAY }
+        val calendar=CalendarView(this).apply { firstDayOfWeek=java.util.Calendar.MONDAY;date=selected.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli() }
         form.addView(calendar,LinearLayout.LayoutParams(-1,dp(300)))
         val dayHeading=label("",15,true);form.addView(dayHeading)
         val list=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL };form.addView(list)
-        val dialog=AlertDialog.Builder(this).setTitle("待辦日曆")
-            .setView(ScrollView(this).apply { addView(form) })
-            .setNegativeButton("關閉",null).setNeutralButton("每週重複",null).setPositiveButton("當天新增",null).create()
         fun render() {
             list.removeAllViews()
             try {
@@ -501,20 +523,18 @@ class MainActivity : Activity() {
                     val done=task.getInt("completed")==1
                     val time=fieldValue(task,"start_time").ifEmpty { "未指定時間" }
                     list.addView(button((if(done)"✓ 已完成" else "○ 待辦")+" · "+time+"\n"+task.getString("title")) {
-                        dialog.dismiss();showTaskDetails(task)
+                        showTaskDetails(task)
                     },LinearLayout.LayoutParams(-1,-2))
                 }
             } catch(failure:Exception) { list.addView(label("無法讀取待辦，請關閉後重試。",14)) }
         }
-        calendar.setOnDateChangeListener { _,year,month,day -> selected=LocalDate.of(year,month+1,day);render() }
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                dialog.dismiss();preview=null;showEditor(JSONObject().put("title","").put("date",selected.toString()).put("source_text",""))
-            }
-            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener { dialog.dismiss();newWeeklyTask(selected) }
-            render()
-        }
-        dialog.show();dialog.window?.setLayout(-1,(resources.displayMetrics.heightPixels*.85).toInt())
+        calendar.setOnDateChangeListener { _,year,month,day -> selected=LocalDate.of(year,month+1,day);calendarDate=selected;render() }
+        val actions=row().apply { setPadding(0,dp(12),0,dp(8)) }
+        actions.addView(button("當天新增") { preview=null;showEditor(JSONObject().put("title","").put("date",selected.toString()).put("source_text","")) },LinearLayout.LayoutParams(0,dp(48),1f))
+        actions.addView(button("每週重複") { newWeeklyTask(selected) },LinearLayout.LayoutParams(0,dp(48),1f))
+        form.addView(actions)
+        calendarPage.removeAllViews();calendarPage.addView(form)
+        calendarRefresh={ render() };render()
     }
 
     private fun pickImage() {
