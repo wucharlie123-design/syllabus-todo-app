@@ -10,9 +10,9 @@ android {
         manifestPlaceholders["appLabel"] = if (providers.gradleProperty("qaApp").isPresent) "SnaPlan 驗收測試" else "SnaPlan"
         minSdk = 28
         targetSdk = 35
-        testInstrumentationRunner = if (providers.gradleProperty("iconUiTest").isPresent) "com.group7.eventtodo.IconDeviceProbe" else if (providers.gradleProperty("plannerUiTest").isPresent) "com.group7.eventtodo.PlannerDeviceProbe" else "com.group7.eventtodo.QualityProbe"
-        versionCode = 18
-        versionName = "0.8.3-inner-icons"
+        testInstrumentationRunner = if (providers.gradleProperty("reviewUiTest").isPresent) "com.group7.eventtodo.ReviewDeviceProbe" else if (providers.gradleProperty("iconUiTest").isPresent) "com.group7.eventtodo.IconDeviceProbe" else if (providers.gradleProperty("plannerUiTest").isPresent) "com.group7.eventtodo.PlannerDeviceProbe" else "com.group7.eventtodo.QualityProbe"
+        versionCode = 19
+        versionName = "0.8.4-review-cards"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
     if (providers.gradleProperty("qaApp").isPresent) {

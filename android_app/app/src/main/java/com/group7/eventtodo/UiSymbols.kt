@@ -29,6 +29,7 @@ class UiSymbol(private val kind:String,private var ink:Int,private val pixels:In
             "send"->{line(canvas,5f,12f,12f,5f,19f,12f);line(canvas,12f,5f,12f,21f)}
             "delete"->{canvas.drawRoundRect(6f,7f,18f,22f,2f,2f,paint);line(canvas,3f,6f,21f,6f);line(canvas,9f,6f,9f,2f,15f,2f,15f,6f);line(canvas,10f,10f,10f,18f);line(canvas,14f,10f,14f,18f)}
             "back"->line(canvas,15f,4f,7f,12f,15f,20f)
+            "down"->line(canvas,4f,8f,12f,16f,20f,8f)
             "next"->line(canvas,9f,4f,17f,12f,9f,20f)
             "clock"->{ canvas.drawCircle(12f,12f,9.5f,paint);line(canvas,12f,6f,12f,12f,16.5f,14.5f) }
             "pin"->{ val p=Path();p.moveTo(12f,22f);p.cubicTo(9f,18f,4f,13f,4f,9f);p.cubicTo(4f,-1f,20f,-1f,20f,9f);p.cubicTo(20f,13f,15f,18f,12f,22f);canvas.drawPath(p,paint);canvas.drawCircle(12f,8.5f,2.7f,paint) }

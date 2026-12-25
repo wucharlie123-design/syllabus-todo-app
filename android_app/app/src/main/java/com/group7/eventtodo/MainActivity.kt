@@ -80,7 +80,7 @@ class MainActivity : Activity() {
     private var calendarRefresh:(()->Unit)?=null
     private var calendarDate=LocalDate.now()
     private val cream = Color.rgb(255, 246, 232)
-    private val planner by lazy { PlannerUi(this, { refreshTasks() }, { setReminder(it) }, { showImagePreview() }, { preview!=null }) }
+    private val planner by lazy { PlannerUi(this, { refreshTasks() }, { setReminder(it) }, { showImagePreview() }, { preview!=null }, { preview }) }
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
