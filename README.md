@@ -1,4 +1,23 @@
-# Campus AI Syllabus To-Do Assistant
+# SnaPlan
+
+把活動海報、傳單或文字整理成可確認、可修改的待辦與行事曆，適用一般活動，沒有課程大綱限制。
+
+Android 最新來源版本 **0.11.0（versionCode 29）**。App 顯示名稱統一為 **SnaPlan**；本次延續已發布的獨立測試渠道 `com.group7.eventtodo.qa`，保留相同簽章與資料庫，以便覆蓋更新。名稱確定不代表所有延伸功能已完成驗收。
+
+- [手機操作與版本說明](android_app/README.md)
+- [下載頁與更新方式](https://github.com/wucharlie123-design/syllabus-todo-app/releases)（以 Release 實際已發布版本為準）
+- [0.11.0 架構與驗收界線](android_app/docs/RELEASE_0_11_0.md)
+- [外部行事曆與單向同步](android_app/docs/EXTERNAL_CALENDAR.md)
+
+手機功能包括圖片／拍照與框選、離線 OCR、草稿核對、單次及重複活動、本地資料、月曆、固定七欄週課表、撞期優先、受限對話操作與提醒。外部日曆採 **SnaPlan → 手機／Google 日曆**的確認式單向同步，另有 `.ics` 儲存與分享。
+
+Python 負責事件解析、日期、驗證、SQLite、重複展開、衝突與對話規則，也負責草稿／月曆／週排程顯示資料、OCR 候選規則與共用圖示指令。Kotlin 負責原生畫面、相機與 OCR 引擎、Canvas、通知、金鑰儲存及 Calendar Provider。
+
+本地語言比例報告：`python3 android_app/tools/language_report.py`。這是估算，包含測試和 Gradle 腳本；GitHub 語言列以預設分支的 Linguist 統計為準。
+
+---
+
+# 歷史桌面原型說明
 
 ## Android 手機 MVP
 

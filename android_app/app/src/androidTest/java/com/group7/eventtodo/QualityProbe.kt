@@ -20,7 +20,8 @@ import kotlin.math.*
 class QualityProbe: Instrumentation() {
     private var mode="crops"
     private var reference="2026-12-03"
-    override fun onCreate(arguments: Bundle?) { super.onCreate(arguments); mode=arguments?.getString("mode") ?: "crops"; reference=arguments?.getString("reference") ?: reference; start() }
+    private var cleanupSeries=""
+    override fun onCreate(arguments: Bundle?) { super.onCreate(arguments);cleanupSeries=arguments?.getString("series") ?: ""; mode=arguments?.getString("mode") ?: "crops"; reference=arguments?.getString("reference") ?: reference; start() }
     override fun onStart() {
         // Serialize with PyApplication.onCreate on the application's main thread.
         runOnMainSync {
@@ -31,6 +32,23 @@ class QualityProbe: Instrumentation() {
         val root=File(targetContext.filesDir,"quality-probe-dec03").apply { mkdirs() }
         val results=JSONArray()
         try {
+            if(mode=="cleanup-series") {
+                check(targetContext.packageName=="com.group7.eventtodo.qa" && cleanupSeries.matches(Regex("[a-f0-9]{24}")))
+                val db=android.database.sqlite.SQLiteDatabase.openDatabase(targetContext.getDatabasePath("event_todo.db").absolutePath,null,android.database.sqlite.SQLiteDatabase.OPEN_READWRITE)
+                db.use {
+                    it.beginTransaction()
+                    try {
+                        val template=it.rawQuery("SELECT template_json FROM event_series WHERE id=?",arrayOf(cleanupSeries)).use { c -> if(c.moveToFirst())JSONObject(c.getString(0)) else null }
+                        if(template!=null) {
+                            check(template.optString("title").startsWith("__PLANNER_UI__ "))
+                            check(it.rawQuery("SELECT count(*) FROM tasks WHERE series_id=?",arrayOf(cleanupSeries)).use { c->c.moveToFirst();c.getInt(0) }==0)
+                            it.delete("event_series","id=?",arrayOf(cleanupSeries))
+                        }
+                        it.setTransactionSuccessful()
+                    } finally { it.endTransaction() }
+                }
+                finish(Activity.RESULT_OK,Bundle().apply { putString("result","Only the explicitly identified QA recurrence fixture removed") });return
+            }
             if(mode=="byok") {
                 val body=CloudVision.requestBody("test-image-base64","user-selected-model","2026-12-17")
                 check(!body.getBoolean("store"))

@@ -66,7 +66,7 @@ class VisualPolishChecks(private val test:Instrumentation,private var activity:A
         val originalIds=allTasks().map { it.getInt("id") }.toSet()
         val monday=LocalDate.now().with(DayOfWeek.MONDAY)
         val created=mutableListOf<Int>()
-        fun save(title:String,day:Int,start:String,end:String,repeat:Boolean=false):List<Int> {
+        fun save(title:String,day:Int,start:String,end:String,repeat:Boolean=true):List<Int> {
             val seed=JSONObject().put("title",title).put("date",monday.plusDays(day.toLong()).toString()).put("start_time",start).put("end_time",end)
                 .put("location","活動中心").put("source_text",marker).put("confirmed",true).put("activity_type",if(repeat)"repeat" else "single").put("category","個人活動")
             if(repeat)seed.put("frequency","weekly").put("weekdays",JSONArray(listOf(day+1))).put("ending","count").put("repeat_count",2)
@@ -81,11 +81,20 @@ class VisualPolishChecks(private val test:Instrumentation,private var activity:A
             save("運動",3,"19:00","20:00")
             save("晨間活動",4,"07:00","08:00")
             save("晚間活動",6,"23:00","23:45")
-            Core.call(ctx,"planner_call","set_priority",series.first(),"one")
+            val single=save("僅日曆顯示",5,"15:00","16:00",false)
+            val collisionSeries=allTasks().first { it.getInt("id")==collision }.getString("series_id")
+            val mainSeries=allTasks().first { it.getInt("id")==series.first() }.getString("series_id")
+            Core.call(ctx,"planner_call","set_priority",series.first(),"future")
             activity=test.startActivitySync(Intent(ctx,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK));test.waitForIdleSync()
             val navNames=listOf("待辦","日曆","每週","新增","對話")
             val nav=navNames.map { desc(it) }
             record("navigation_icon_centers_aligned",nav.map { point(it).second+it.height/2 }.distinct().size==1)
+            val navigation=find { it.tag=="bottom-navigation" }
+            val root=navigation.parent as View
+            record("navigation_fills_root_width",point(navigation).first==point(root).first && navigation.width==root.width)
+            record("navigation_equal_width_buttons",nav.maxOf { it.width }-nav.minOf { it.width }<=1)
+            record("navigation_flush_with_bottom",point(navigation).second+navigation.height==point(root).second+root.height)
+            record("navigation_blends_with_page",(navigation.background as? android.graphics.drawable.ColorDrawable)?.color==UiTheme.cream)
             record("navigation_has_one_feedback_layer",nav.all { it.background is RippleDrawable && it.foreground==null })
             val month=nav[1];val background=month.background;tap(month)
             record("tap_keeps_same_feedback_drawable",month.background===background)
@@ -93,17 +102,25 @@ class VisualPolishChecks(private val test:Instrumentation,private var activity:A
             record("same_tab_does_not_rebuild_page",find { it.tag=="month-page" }===monthPage)
             shot("month")
             tap(nav[2]);val grid=find { it is WeekScheduleView } as WeekScheduleView
-            record("weekly_seven_columns",(0..6).all { desc("查看${monday.plusDays(it.toLong())}行程").isShown })
+            val weekdayButtons=(0..6).map { desc("查看每週${"一二三四五六日"[it]}行程") as Button }
+            record("weekly_seven_columns",weekdayButtons.all { it.isShown })
+            record("weekday_labels_have_no_date_numbers",weekdayButtons.map { it.text.toString() }=="一二三四五六日".map { it.toString() })
+            record("weekday_labels_share_alignment",weekdayButtons.map { point(it).second+it.height/2 }.distinct().size==1)
+            record("weekly_card_has_rounded_clipping",find { it.tag=="weekly-timetable-card" }.clipToOutline)
             record("weekly_early_late_hours_preserved",grid.firstHour<=7 && grid.lastHour==24)
             record("weekly_all_timed_fixtures_visible",grid.placements.count { it.task.getInt("id") in created }==6)
             record("unknown_time_not_given_fake_duration",grid.placements.none { it.task.getInt("id")==unknown })
-            val paired=grid.placements.filter { it.task.getInt("id") in listOf(series.first(),collision) }
+            val paired=grid.placements.filter { it.task.optString("series_id") in listOf(mainSeries,collisionSeries) }
             record("conflicts_have_separate_lanes",paired.size==2 && paired.all { it.lanes>=2 } && paired.map { it.lane }.distinct().size==2)
-            record("weekly_keeps_lower_priority_events",grid.placements.any { it.task.getInt("id")==collision })
+            record("weekly_keeps_lower_priority_events",grid.placements.any { it.task.optString("series_id")==collisionSeries })
+            record("narrow_overlap_blocks_do_not_break_time_strings",grid.placements.withIndex().filter { it.value.lanes>1 }.all { (index,p)->(grid.getChildAt(index) as Button).text.toString()==p.task.getString("title") })
             val seriesTasks=allTasks().filter { it.getInt("id") in series }
             record("repeat_occurrences_share_color",seriesTasks.map { UiTheme.eventColor(it) }.distinct().size==1)
             val weeklyBackground=nav[2].background;tap(nav[2]);record("weekly_reselect_keeps_view_and_feedback",find { it is WeekScheduleView }===grid && nav[2].background===weeklyBackground)
-            val day=desc("查看${monday.plusDays(1)}行程");val header=point(day)
+            var hasWeekControls=false;main { hasWeekControls=views().any { it.contentDescription?.toString() in listOf("上一週","下一週","回到本週") } }
+            record("fixed_week_has_no_date_navigation",!hasWeekControls)
+            record("single_events_stay_out_of_fixed_week",grid.placements.none { it.task.getInt("id") in single })
+            val day=desc("查看每週二行程");val header=point(day)
             val scroll=desc("週課表捲動區") as ScrollView
             main { scroll.isSmoothScrollingEnabled=false;scroll.fullScroll(View.FOCUS_DOWN) };test.waitForIdleSync()
             record("weekday_header_stays_fixed",point(day)==header)

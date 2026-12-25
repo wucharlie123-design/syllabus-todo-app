@@ -89,6 +89,35 @@ def get_task(path, task_id):
     return core()._json(enrich(path, [value])[0] if value else None)
 
 
+def weekly_schedule(path, reference_date=None):
+    """Project active fixed recurrences into weekdays, without a selected calendar week.
+
+    Each series/weekday appears once, linked to its next unfinished real occurrence.
+    Dates and reminder records are retained; this projection never creates fake dates.
+    Monthly and single activities belong to the calendar rather than a fixed week.
+    """
+    today = date.fromisoformat(reference_date) if reference_date else date.today()
+    extend_open_series(path)
+    with core()._db(path) as conn:
+        active = {row['id']: json.loads(row['rule_json'])
+                  for row in conn.execute('SELECT id,rule_json FROM event_series WHERE stopped=0')}
+    slots = {}
+    for task in _tasks(path):
+        rule = active.get(task.get('series_id'))
+        if not rule or rule['frequency'] not in ('weekly', 'daily'):
+            continue
+        if task['event_date'] < today.isoformat() or task['completed']:
+            continue
+        weekday = date.fromisoformat(task['event_date']).isoweekday()
+        if rule['frequency'] == 'weekly' and weekday not in rule['weekdays']:
+            continue
+        key = (task['series_id'], weekday)
+        if key not in slots:
+            slots[key] = dict(task, display_weekday=weekday, recurrence=rule)
+    return core()._json(sorted(slots.values(), key=lambda t: (
+        t['display_weekday'], t.get('start_time') or '', t['title'], t['id'])))
+
+
 def _rule(payload):
     mode = payload.get('activity_type', 'single')
     if mode not in ('single', 'repeat'):

@@ -1,0 +1,115 @@
+{
+  "versionCode": 24,
+  "versionName": "0.9.3-media-reminders",
+  "package": "com.group7.eventtodo.qa",
+  "device": "Galaxy A51 / Android 13",
+  "suites": {
+    "media_reminders": {
+      "passed": true,
+      "count": 29,
+      "checks": {
+        "crop_exit_and_footer_fully_visible": true,
+        "crop_exit_returns_to_home": true,
+        "crop_footer_cancel_returns_to_home": true,
+        "analysis_choice_still_has_cancel": true,
+        "photo_picker_cancel_returns_to_app": true,
+        "camera_has_explicit_exit": true,
+        "camera_exit_returns_without_capture": true,
+        "custom_45_minutes": true,
+        "one_day_preserves_clock_time": true,
+        "day_offset_handles_clock_change": true,
+        "invalid_lead_is_rejected": true,
+        "preset_提前 10 分鐘": true,
+        "preset_提前 30 分鐘": true,
+        "preset_提前 1 小時": true,
+        "preset_提前 1 天": true,
+        "preset_requires_confirmation": true,
+        "custom_lead_uses_three_unit_pills": true,
+        "custom_footer_stays_above_keyboard": true,
+        "invalid_custom_lead_keeps_editor_open": true,
+        "custom_lead_shows_correct_confirmation": true,
+        "absolute_custom_uses_one_page": true,
+        "missing_start_requires_explicit_anchor": true,
+        "fresh_install_requests_notification_intro": true,
+        "intro_does_not_repeat_or_interrupt_upgrade": true,
+        "enabled_notifications_do_not_prompt": true,
+        "blocked_permission_opens_settings": true,
+        "first_or_retryable_permission_uses_system_prompt": true,
+        "later_does_not_request_permission": true,
+        "allow_requests_permission_once": true
+      }
+    },
+    "visual": {
+      "passed": true,
+      "count": 33,
+      "checks": {
+        "navigation_icon_centers_aligned": true,
+        "navigation_fills_root_width": true,
+        "navigation_equal_width_buttons": true,
+        "navigation_flush_with_bottom": true,
+        "navigation_blends_with_page": true,
+        "navigation_has_one_feedback_layer": true,
+        "tap_keeps_same_feedback_drawable": true,
+        "same_tab_does_not_rebuild_page": true,
+        "weekly_seven_columns": true,
+        "weekday_labels_have_no_date_numbers": true,
+        "weekday_labels_share_alignment": true,
+        "weekly_card_has_rounded_clipping": true,
+        "weekly_early_late_hours_preserved": true,
+        "weekly_all_timed_fixtures_visible": true,
+        "unknown_time_not_given_fake_duration": true,
+        "conflicts_have_separate_lanes": true,
+        "weekly_keeps_lower_priority_events": true,
+        "narrow_overlap_blocks_do_not_break_time_strings": true,
+        "repeat_occurrences_share_color": true,
+        "weekly_reselect_keeps_view_and_feedback": true,
+        "fixed_week_has_no_date_navigation": true,
+        "single_events_stay_out_of_fixed_week": true,
+        "weekday_header_stays_fixed": true,
+        "day_header_opens_readable_agenda": true,
+        "unknown_activity_is_accessible": true,
+        "weekday_pills_share_alignment": true,
+        "weekday_single_tap_toggles_once": true,
+        "field_label_and_value_share_text_start": true,
+        "spinner_label_and_value_share_text_start": true,
+        "editor_footer_above_keyboard": true,
+        "single_add_tap_opens_one_panel": true,
+        "menu_text_alignment_and_full_visibility": true,
+        "fixture_operations_keep_original_ids": true
+      }
+    },
+    "startup": {
+      "passed": true,
+      "count": 8,
+      "checks": {
+        "only_brand_text_no_slogan": true,
+        "brand_uses_navy": true,
+        "loading_is_indeterminate": true,
+        "shutter_completes_once": true,
+        "failure_stops_loading": true,
+        "failure_offers_retry": true,
+        "retry_fires_once_and_resumes_loading": true,
+        "disposed_screen_never_navigates": true
+      }
+    }
+  },
+  "device_checks_passed": 70,
+  "data_preservation": {
+    "tasks": {
+      "before": 8,
+      "after": 8,
+      "unchanged": true
+    },
+    "reminders": {
+      "before": 0,
+      "after": 0,
+      "unchanged": true
+    }
+  },
+  "apk_sha256": "e2a69827c7758415430f815e9dd2333c7942b7e0d5a609138b6d181fe9c46304",
+  "apk_bytes": 100284292,
+  "published": false,
+  "manual_camera_capture": "deferred by user; exit/cancel verified, physical JPEG capture not yet manually accepted",
+  "fresh_install_validation": "decision logic and onboarding dialog tested; existing data was retained, no clean reinstall was performed",
+  "privacy": "No real photo selected/captured or permission granted by automated tests; no reminder scheduled."
+}

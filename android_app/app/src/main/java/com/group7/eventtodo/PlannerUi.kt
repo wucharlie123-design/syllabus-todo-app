@@ -27,7 +27,8 @@ class PlannerUi(
     private val remind:(JSONObject)->Unit,
     private val original:()->Unit,
     private val hasOriginal:()->Boolean,
-    private val originalBitmap:()->Bitmap?={ null }
+    private val originalBitmap:()->Bitmap?={ null },
+    private val external:(JSONObject)->Unit={}
 ) {
     private val ink=Color.rgb(16,43,82)
     private val accent=Color.rgb(255,98,82)
@@ -156,10 +157,7 @@ class PlannerUi(
     private fun reviewPage(title:String,progress:String,form:LinearLayout,confirm:Button,skip:Button,onBack:()->Unit)=
         contentPage(title,progress,form,listOf(skip,confirm),onBack,"review-page","加入後仍可隨時修改")
 
-    private fun previewDate(raw:String):String=runCatching {
-        val d=LocalDate.parse(raw)
-        "${d.year}年${d.monthValue}月${d.dayOfMonth}日 星期${"一二三四五六日"[d.dayOfWeek.value-1]}"
-    }.getOrDefault(raw.ifBlank { "日期待確認" })
+    private fun previewDate(raw:String)=Core.viewText("preview_date",JSONObject.quote(raw))
 
     private fun reviewDivider(parent:LinearLayout) {
         parent.addView(View(activity).apply { setBackgroundColor(line) },LinearLayout.LayoutParams(-1,dp(1)))
@@ -220,33 +218,11 @@ class PlannerUi(
         frame.addView(ImageView(activity).apply { setImageDrawable(UiSymbol.of(activity,"down",ink,18));importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO },FrameLayout.LayoutParams(dp(18),dp(18),Gravity.END or Gravity.CENTER_VERTICAL).apply { marginEnd=dp(12) })
         parent.add(frame,48);return spin
     }
-    private fun normalize(seed:JSONObject):JSONObject {
-        val d=JSONObject(seed.toString())
-        if(value(d,"date").isBlank())d.put("date",value(d,"event_date"))
-        val rule=d.optJSONObject("recurrence")
-        if(!d.has("activity_type"))d.put("activity_type",if(rule!=null || value(d,"weekdays").isNotBlank())"repeat" else "single")
-        if(rule!=null) {
-            d.put("frequency",rule.optString("frequency","weekly")).put("weekdays",rule.optJSONArray("weekdays") ?: JSONArray())
-                .put("ending",rule.optString("ending","until")).put("repeat_until",value(rule,"until")).put("repeat_count",rule.optInt("count",4))
-        }
-        if(!d.has("category") || value(d,"category").isBlank())d.put("category",activity.getPreferences(Context.MODE_PRIVATE).getString("last_category","個人活動"))
-        if(!d.has("frequency"))d.put("frequency","weekly")
-        if(!d.has("ending"))d.put("ending","until")
-        if(value(d,"repeat_until").isBlank())d.put("repeat_until",value(d,"end_date"))
-        return d
-    }
+    private fun normalize(seed:JSONObject)=Core.viewObject("normalize_draft",seed.toString(),activity.getPreferences(Context.MODE_PRIVATE).getString("last_category","個人活動") ?: "個人活動")
     private fun weekdays(d:JSONObject):Set<Int> {
-        val a=d.optJSONArray("weekdays")
-        return if(a!=null)(0 until a.length()).map { a.getInt(it) }.toSet() else value(d,"weekdays").split(',').mapNotNull { it.trim().toIntOrNull() }.toSet()
+        val a=Core.viewArray("weekdays",d.toString());return (0 until a.length()).map { a.getInt(it) }.toSet()
     }
-    private fun summary(d:JSONObject):String {
-        if(d.optString("activity_type")=="single")return "單次活動"
-        val f=d.optString("frequency","weekly")
-        val days=weekdays(d).sorted().joinToString("、") { "一二三四五六日"[it-1].toString() }
-        val frequency=when(f) { "daily"->"每天";"monthly"->"每月（月底自動調整）";else->"每週$days" }
-        val ending=when(d.optString("ending")) { "count"->"共${d.optInt("repeat_count",4)}次";"never"->"持續重複";else->"至${value(d,"repeat_until").ifEmpty { "待設定" }}" }
-        return "$frequency · $ending"
-    }
+    private fun summary(d:JSONObject)=Core.viewText("recurrence_summary",d.toString())
 
     fun review(seed:JSONObject,taskId:Int?=null,onSaved:(List<Int>)->Unit={},onSkip:()->Unit={},onCancel:()->Unit={}) {
         val draft=normalize(seed)
@@ -492,6 +468,7 @@ class PlannerUi(
             panel.add(button("★ 選擇／更改優先") { dialog?.dismiss();choosePriority(task) { details(task) } });form.add(panel)
         }
         if(task.optInt("uncertain_count")>0)form.add(text("ⓘ 同日另有時間未完整的活動，請自行核對。",13))
+        form.add(button("▦ 外部行事曆") { dialog?.dismiss();external(task) })
         form.add(button("♧ 設定提醒") { dialog?.dismiss();remind(task) })
         form.add(button("刪除活動") { dialog?.dismiss();delete(task) }.apply { setTextColor(Color.rgb(176,61,64));compoundDrawables.filterNotNull().forEach { it.setTint(Color.rgb(176,61,64)) } })
         form.add(button("✎ 編輯活動") { dialog?.dismiss();editTask(task) })

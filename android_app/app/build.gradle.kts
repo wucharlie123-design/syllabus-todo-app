@@ -7,12 +7,12 @@ android {
     compileSdk { version = release(37) { minorApiLevel = 0 } }
     defaultConfig {
         applicationId = if (providers.gradleProperty("qaApp").isPresent) "com.group7.eventtodo.qa" else "com.group7.eventtodo"
-        manifestPlaceholders["appLabel"] = if (providers.gradleProperty("qaApp").isPresent) "SnaPlan 驗收測試" else "SnaPlan"
+        manifestPlaceholders["appLabel"] = "SnaPlan"
         minSdk = 28
         targetSdk = 35
         testInstrumentationRunner = if (providers.gradleProperty("reviewUiTest").isPresent) "com.group7.eventtodo.ReviewDeviceProbe" else if (providers.gradleProperty("iconUiTest").isPresent) "com.group7.eventtodo.IconDeviceProbe" else if (providers.gradleProperty("plannerUiTest").isPresent) "com.group7.eventtodo.PlannerDeviceProbe" else "com.group7.eventtodo.QualityProbe"
-        versionCode = 21
-        versionName = "0.9.0-visual-polish"
+        versionCode = 29
+        versionName = "0.11.0"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
     if (providers.gradleProperty("qaApp").isPresent) {
@@ -47,6 +47,10 @@ chaquopy {
     }
 }
 dependencies {
+    implementation("androidx.activity:activity-ktx:1.10.1")
+    implementation("androidx.camera:camera-camera2:1.4.2")
+    implementation("androidx.camera:camera-lifecycle:1.4.2")
+    implementation("androidx.camera:camera-view:1.4.2")
     implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
     implementation("androidx.core:core-ktx:1.16.0")
     implementation("com.google.mlkit:text-recognition-chinese:16.0.1")

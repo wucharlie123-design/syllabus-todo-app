@@ -47,6 +47,8 @@ def initialize(path):
         ''')
         import planner_features
         planner_features.initialize(conn)
+        import external_calendar
+        external_calendar.initialize(conn)
     return _json({'ok': True})
 
 
@@ -555,8 +557,15 @@ def extract_events(text, reference_date=''):
 # Shared planner features are called through the same on-device Python bridge.
 def planner_call(path, operation, *args):
     import planner_features
-    allowed = {"list_tasks", "get_task", "preview_event", "save_event", "set_priority",
+    allowed = {"list_tasks", "get_task", "weekly_schedule", "preview_event", "save_event", "set_priority",
                "clear_priority", "delete_event", "undo_delete", "assistant", "assistant_select_delete"}
     if operation not in allowed:
         raise ValueError("不支援的操作")
     return getattr(planner_features, operation)(path, *args)
+
+
+def external_calendar_call(path, operation, *args):
+    import external_calendar
+    if operation not in {'payload', 'render_ics', 'links', 'remember', 'forget', 'disconnect'}:
+        raise ValueError('不支援的外部日曆操作')
+    return getattr(external_calendar, operation)(path, *args)

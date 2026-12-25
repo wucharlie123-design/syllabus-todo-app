@@ -1,4 +1,7 @@
 <resources>
+    <style name="StartupTheme" parent="AppTheme">
+        <item name="android:windowBackground">@drawable/startup_window</item>
+    </style>
     <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
         <item name="android:colorAccent">#FF6252</item>

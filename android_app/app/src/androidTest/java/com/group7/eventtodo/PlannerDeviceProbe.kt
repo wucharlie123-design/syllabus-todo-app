@@ -23,7 +23,12 @@ class PlannerDeviceProbe:Instrumentation() {
     private lateinit var output:File
     private var cleanupOnly=false
     private var visualOnly=false
-    override fun onCreate(arguments:Bundle?) { super.onCreate(arguments);cleanupOnly=arguments?.getString("mode")=="cleanup";visualOnly=arguments?.getString("mode")=="visual";start() }
+    private var startupOnly=false
+    private var mediaOnly=false
+    private var calendarOnly=false
+    private var realCalendarOnly=false
+    private var pickerOnly=false
+    override fun onCreate(arguments:Bundle?) { super.onCreate(arguments);cleanupOnly=arguments?.getString("mode")=="cleanup";visualOnly=arguments?.getString("mode")=="visual";startupOnly=arguments?.getString("mode")=="startup";mediaOnly=arguments?.getString("mode")=="media";calendarOnly=arguments?.getString("mode")=="calendar";realCalendarOnly=arguments?.getString("mode")=="real-calendar";pickerOnly=arguments?.getString("mode")=="calendar-picker";start() }
     private fun roots():List<View> = WindowInspector.getGlobalWindowViews().reversed()
     private fun allViews():List<View> {
         val result=mutableListOf<View>()
@@ -103,7 +108,38 @@ class PlannerDeviceProbe:Instrumentation() {
             check(targetContext.packageName=="com.group7.eventtodo.qa")
             output=File(targetContext.filesDir,"planner-ui-acceptance").apply { mkdirs() }
             val activity=startActivitySync(Intent(targetContext,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
-            waitForIdleSync();SystemClock.sleep(800)
+            waitForIdleSync()
+            waitView("home ready") { it.contentDescription?.toString()=="工具與設定" }
+            if(pickerOnly) {
+                val ui=ExternalCalendarUi(activity,java.util.concurrent.Executor { Thread(it,"qa-calendar-picker").start() })
+                val select=ExternalCalendarUi::class.java.getDeclaredMethod("selectCalendar").apply { isAccessible=true }
+                runOnMainSync { select.invoke(ui) }
+                val button=waitView("calendar picker confirm") { it is Button && it.text.toString()=="連結並預覽" }
+                var single=false;var options=0
+                runOnMainSync { allViews().filterIsInstance<ListView>().firstOrNull()?.let { single=it.choiceMode==ListView.CHOICE_MODE_SINGLE;options=it.count } }
+                record("calendar_picker_has_single_choice",single && options>0)
+                record("calendar_picker_explicit_confirmation",button.isShown)
+                shot("calendar-picker-fixed")
+                click("取消")
+                File(output,"picker-result.json").writeText(JSONObject().put("passed",true).put("checks",checks).put("no_calendar_writes",true).toString(2))
+                finish(Activity.RESULT_OK,Bundle().apply { putString("result","Calendar picker checks passed: 2") });return
+            }
+            if(realCalendarOnly) {
+                val count=RealCalendarChecks(this).run()
+                finish(Activity.RESULT_OK,Bundle().apply { putString("result","Real calendar checks passed: $count") });return
+            }
+            if(calendarOnly) {
+                val count=CalendarDeviceChecks(this,activity).run()
+                finish(Activity.RESULT_OK,Bundle().apply { putString("result","External calendar checks passed: $count") });return
+            }
+            if(mediaOnly) {
+                val count=MediaReminderChecks(this,activity).run()
+                finish(Activity.RESULT_OK,Bundle().apply { putString("result","Media/reminder checks passed: $count") });return
+            }
+            if(startupOnly) {
+                val count=StartupChecks(this,activity).run()
+                finish(Activity.RESULT_OK,Bundle().apply { putString("result","Startup checks passed: $count") });return
+            }
             if(visualOnly) {
                 val count=VisualPolishChecks(this,activity).run()
                 finish(Activity.RESULT_OK,Bundle().apply { putString("result","Visual polish checks passed: $count") });return

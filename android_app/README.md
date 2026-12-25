@@ -1,3 +1,28 @@
+# SnaPlan 0.11.0
+
+本輪將 App 名稱統一為 **SnaPlan**，整理 Python 共用核心，保留既有介面與操作方式，並交付先前的相機退出、提醒設定、啟動畫面、固定週課表及外部日曆更新。
+
+手機新增操作仍須確認草稿；多模態雲端 AI 依使用者要求暫緩，既有自備金鑰的選用入口未新增付費呼叫。即時連續掃描不納入本輪。新版不是所有延伸目標已完工的聲明。
+
+## 安裝與更新
+
+延續公開預覽版的 `com.group7.eventtodo.qa` 套件及簽章，versionCode 提高為 29。安裝新版 APK 可保留原有資料；**不要先解除安裝**。正式渠道 `com.group7.eventtodo` 是另一個套件，不會與測試渠道合併資料。兩種建置的顯示名稱均為 SnaPlan。
+
+下載以 [GitHub Releases](https://github.com/wucharlie123-design/syllabus-todo-app/releases) 中實際發布的附件為準。完整更新說明見 [RELEASE_0_11_0](docs/RELEASE_0_11_0.md)。
+
+## 驗證
+
+```bash
+python3 -m unittest discover -s android_app/tests
+python3 android_app/tools/language_report.py
+```
+
+手機建置在 `android_app` 目錄執行 `./gradlew -PqaApp assembleDebug lintDebug`；原生介面驗收另加 `-PplannerUiTest` 建置測試套件。簽章檔、資料庫、金鑰及使用者圖片均不應提交。
+
+下方為歷史版本紀錄，舊測試結果不等同本版完整驗收。
+
+---
+
 # SnaPlan 0.6.1：Final Demo 驗收版（2026-12-17）
 
 沿用0.6.0操作與版面，修正上午活動結束於中午的時間解析；取消不穩定的第二套整頁 OCR，保留主要多尺寸 OCR 與最多3個小區域的繁體補強。這是效能與穩定性取捨，品質仍以實測紀錄為準。

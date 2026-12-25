@@ -17,4 +17,9 @@ object Core {
         JSONObject(Python.getInstance().getModule("mobile_core").callAttr("extract_events", text, reference).toString())
     fun objectCall(context: Context, method: String, vararg args: Any) = JSONObject(call(context, method, *args))
     fun arrayCall(context: Context, method: String, vararg args: Any) = JSONArray(call(context, method, *args))
+    @Synchronized fun view(operation:String, raw:String, vararg args:Any):String =
+        Python.getInstance().getModule("planner_views").callAttr("call",operation,raw,*args).toString()
+    fun viewObject(operation:String,raw:String,vararg args:Any)=JSONObject(view(operation,raw,*args))
+    fun viewArray(operation:String,raw:String,vararg args:Any)=JSONArray(view(operation,raw,*args))
+    fun viewText(operation:String,value:String,vararg args:Any)=JSONArray("["+view(operation,value,*args)+"]").getString(0)
 }

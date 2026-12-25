@@ -1,0 +1,8 @@
+<resources>
+    <style name="StartupTheme" parent="AppTheme">
+        <item name="android:windowBackground">@color/startup_cream</item>
+        <item name="android:windowSplashScreenBackground">@color/startup_cream</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_startup_splash</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/startup_cream</item>
+    </style>
+</resources>
