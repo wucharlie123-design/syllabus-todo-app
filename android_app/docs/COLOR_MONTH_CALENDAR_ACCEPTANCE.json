@@ -1,0 +1,17 @@
+{
+  "device": "Samsung Galaxy A51 SM-A515F",
+  "package": "com.group7.eventtodo.qa",
+  "version": "0.7.3-color-calendar",
+  "checks": {
+    "four_tasks_same_day_all_visible": true,
+    "four_distinct_colors_visually_verified": true,
+    "full_wrapped_titles": true,
+    "tap_task_details": true,
+    "next_month_cross_year": true,
+    "today_returns_current_month": true,
+    "five_icon_only_tabs": true,
+    "assembleDebug": true,
+    "lintDebug": true
+  },
+  "formal_app_updated": false
+}

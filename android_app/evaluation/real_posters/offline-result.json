@@ -1,0 +1,12 @@
+{
+  "before": {
+    "wifi_on": "0",
+    "mobile_data": "1"
+  },
+  "during": {
+    "wifi_on": "0",
+    "mobile_data": "0"
+  },
+  "instrumentation": "INSTRUMENTATION_RESULT: result=Controlled quality probe completed\nINSTRUMENTATION_CODE: -1\n",
+  "measured_at_ms": 1797497289061
+}

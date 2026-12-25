@@ -1,0 +1,34 @@
+{
+  "versionCode": 25,
+  "versionName": "0.9.4-startup-wordmark",
+  "package": "com.group7.eventtodo.qa",
+  "device": "Galaxy A51 / Android 13",
+  "checks_passed": 10,
+  "checks": {
+    "system_splash_includes_wordmark": true,
+    "system_splash_brand_inside_safe_circle": true,
+    "only_brand_text_no_slogan": true,
+    "brand_uses_navy": true,
+    "loading_is_indeterminate": true,
+    "shutter_completes_once": true,
+    "failure_stops_loading": true,
+    "failure_offers_retry": true,
+    "retry_fires_once_and_resumes_loading": true,
+    "disposed_screen_never_navigates": true
+  },
+  "cold_launch_name_visually_confirmed": true,
+  "data_preservation": {
+    "tasks": {
+      "before": 8,
+      "after": 8,
+      "unchanged": true
+    },
+    "reminders": {
+      "before": 0,
+      "after": 0,
+      "unchanged": true
+    }
+  },
+  "apk_sha256": "8207c89c072ccbdeb4b6d8cbde20d97863399ce24780a0b7ddf886956a419cf8",
+  "published": false
+}

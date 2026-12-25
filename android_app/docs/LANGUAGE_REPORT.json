@@ -1,0 +1,38 @@
+{
+  "local": {
+    "source": "local_extension_estimate",
+    "authoritative": false,
+    "scope": "Git tracked plus untracked nonignored source; includes tests and Gradle wrapper scripts",
+    "excluded_types": "data, images, XML resources, documents, build output and ignored files",
+    "file_counts": {
+      "Batchfile": 1,
+      "Java": 1,
+      "Kotlin": 31,
+      "Python": 43,
+      "Shell": 2
+    },
+    "total_bytes": 678075,
+    "languages": {
+      "Python": {
+        "bytes": 342492,
+        "percent": 50.509
+      },
+      "Kotlin": {
+        "bytes": 318477,
+        "percent": 46.968
+      },
+      "Shell": {
+        "bytes": 8883,
+        "percent": 1.31
+      },
+      "Java": {
+        "bytes": 5375,
+        "percent": 0.793
+      },
+      "Batchfile": {
+        "bytes": 2848,
+        "percent": 0.42
+      }
+    }
+  }
+}

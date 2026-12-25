@@ -1,0 +1,1798 @@
+[
+  {
+    "image": "dev-art.png",
+    "variant": "final",
+    "text": "水彩工作坊\n日期: 2026年12月06日\n時間: 09:00-11:00\n地點 : 藝術教室302室",
+    "baseline": "水彩工作坊\n日期: 2026年12月06日\n時聞: 09:00-11:00\n地點:藝術教室302室",
+    "evidence": {
+      "engine": "bundled_mlkit_multiscale_plus_traditional_lstm",
+      "raw_original": "水彩工作坊\n日期: 2026年12月06日\n時聞: 09:00-11:00\n地點:藝術教室302室",
+      "passes": [
+        {
+          "scale": 1,
+          "method": "chinese",
+          "text": "水彩工作坊\n日期: 2026年12月06日\n時聞: 09:00-11:00\n地點:藝術教室302室"
+        },
+        {
+          "scale": 0.5,
+          "method": "chinese",
+          "text": "水彩工作坊\n日期: 2026年12月06日\n時間: 09:00-11:00\n地點:藝術教室302室"
+        },
+        {
+          "scale": 0.3,
+          "method": "chinese",
+          "text": "水彩工作坊\n日期: 2026年12月06日\n時間: 09:00-11:00\n地點:藝術教室302室"
+        },
+        {
+          "method": "traditional_lstm",
+          "lines": 4
+        }
+      ],
+      "lines": [
+        {
+          "selected": "水彩工作坊",
+          "alternatives": [
+            {
+              "text": "水彩工作坊",
+              "confidence": 0.740625,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 76
+            },
+            {
+              "text": "水彩工作坊",
+              "confidence": 0.70390624,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 38
+            },
+            {
+              "text": "水彩工作坊",
+              "confidence": 0.7328125,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 23
+            },
+            {
+              "text": "水彩工作坊",
+              "confidence": 0.9350333,
+              "scale": 1,
+              "method": "traditional_lstm",
+              "height_px": 77
+            }
+          ],
+          "different_results": false
+        },
+        {
+          "selected": "日期: 2026年12月06日",
+          "alternatives": [
+            {
+              "text": "日期: 2026年12月06日",
+              "confidence": 0.7374442,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 46
+            },
+            {
+              "text": "日期: 2026年12月06日",
+              "confidence": 0.7413505,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 24
+            },
+            {
+              "text": "日期: 2026年12月06日",
+              "confidence": 0.6844308,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 17
+            }
+          ],
+          "different_results": false
+        },
+        {
+          "selected": "時間: 09:00-11:00",
+          "alternatives": [
+            {
+              "text": "時聞: 09:00-11:00",
+              "confidence": 0.6640625,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 50
+            },
+            {
+              "text": "時間: 09:00-11:00",
+              "confidence": 0.6498326,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 23
+            },
+            {
+              "text": "時間: 09:00-11:00",
+              "confidence": 0.4642857,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 19
+            }
+          ],
+          "different_results": true
+        },
+        {
+          "selected": "地點 : 藝術教室302室",
+          "alternatives": [
+            {
+              "text": "地點:藝術教室302室",
+              "confidence": 0.67116475,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 42
+            },
+            {
+              "text": "地點:藝術教室302室",
+              "confidence": 0.62002844,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 22
+            },
+            {
+              "text": "地點:藝術教室302室",
+              "confidence": 0.5042614,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 13
+            },
+            {
+              "text": "地點 : 藝術教室302室",
+              "confidence": 0.90373015,
+              "scale": 1,
+              "method": "traditional_lstm",
+              "height_px": 44
+            }
+          ],
+          "different_results": false
+        }
+      ],
+      "disagreement_lines": 1,
+      "confidence_is_accuracy": false
+    },
+    "ms": 644
+  },
+  {
+    "image": "dev-city-crop.png",
+    "variant": "final",
+    "text": "城市攝影講座\n2026年11月23日\n時間 : 19:00-20:00\n地點: 市民活動中心201室",
+    "baseline": "城市攝影講座\n2026年11月23日\n時閒: 19:00-20:00\n地點: 市民活動中心201室",
+    "evidence": {
+      "engine": "bundled_mlkit_multiscale_plus_traditional_lstm",
+      "raw_original": "城市攝影講座\n2026年11月23日\n時閒: 19:00-20:00\n地點: 市民活動中心201室",
+      "passes": [
+        {
+          "scale": 1,
+          "method": "chinese",
+          "text": "城市攝影講座\n2026年11月23日\n時閒: 19:00-20:00\n地點: 市民活動中心201室"
+        },
+        {
+          "scale": 0.5,
+          "method": "chinese",
+          "text": "城市撮影講座\n2026年11月23日\n時間: 19:00-20:00\n地點: 市民活動中心201室"
+        },
+        {
+          "scale": 0.3,
+          "method": "chinese",
+          "text": "城市攝影講座\n2026年11月23日\n時間問:19:00-20:00\n地點:市民活動中心201室"
+        },
+        {
+          "method": "traditional_lstm",
+          "lines": 4
+        }
+      ],
+      "lines": [
+        {
+          "selected": "城市攝影講座",
+          "alternatives": [
+            {
+              "text": "城市攝影講座",
+              "confidence": 0.5175781,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 80
+            },
+            {
+              "text": "城市撮影講座",
+              "confidence": 0.5390625,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 41
+            },
+            {
+              "text": "城市攝影講座",
+              "confidence": 0.54817706,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 24
+            },
+            {
+              "text": "城市攝影講座",
+              "confidence": 0.95633346,
+              "scale": 1,
+              "method": "traditional_lstm",
+              "height_px": 82
+            }
+          ],
+          "different_results": true
+        },
+        {
+          "selected": "2026年11月23日",
+          "alternatives": [
+            {
+              "text": "2026年11月23日",
+              "confidence": 0.8515625,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 66
+            },
+            {
+              "text": "2026年11月23日",
+              "confidence": 0.82634944,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 33
+            },
+            {
+              "text": "2026年11月23日",
+              "confidence": 0.828125,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 20
+            }
+          ],
+          "different_results": false
+        },
+        {
+          "selected": "時間 : 19:00-20:00",
+          "alternatives": [
+            {
+              "text": "時閒: 19:00-20:00",
+              "confidence": 0.66741073,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 64
+            },
+            {
+              "text": "時間: 19:00-20:00",
+              "confidence": 0.6593192,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 32
+            },
+            {
+              "text": "時間問:19:00-20:00",
+              "confidence": 0.6354167,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 20
+            },
+            {
+              "text": "時間 : 19:00-20:00",
+              "confidence": 0.9153443,
+              "scale": 1,
+              "method": "traditional_lstm",
+              "height_px": 60
+            }
+          ],
+          "different_results": true
+        },
+        {
+          "selected": "地點: 市民活動中心201室",
+          "alternatives": [
+            {
+              "text": "地點: 市民活動中心201室",
+              "confidence": 0.7253606,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 54
+            },
+            {
+              "text": "地點: 市民活動中心201室",
+              "confidence": 0.6838942,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 27
+            },
+            {
+              "text": "地點:市民活動中心201室",
+              "confidence": 0.6751803,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 17
+            }
+          ],
+          "different_results": false
+        }
+      ],
+      "disagreement_lines": 2,
+      "confidence_is_accuracy": false
+    },
+    "ms": 565
+  },
+  {
+    "image": "dev-city.png",
+    "variant": "final",
+    "text": "城市攝影講座\n2026年11月23日\n時間 : 19:00-20:00\n地點: 市民活動中心201室\n活動資訊辨識測試",
+    "baseline": "城市榻影講座\n2026年11月23日\n時間: 19:00-2000\n地點: 市民活動中心201室\n活動資訊辨識测試",
+    "evidence": {
+      "engine": "bundled_mlkit_multiscale_plus_traditional_lstm",
+      "raw_original": "城市榻影講座\n2026年11月23日\n時間: 19:00-2000\n地點: 市民活動中心201室\n活動資訊辨識测試",
+      "passes": [
+        {
+          "scale": 1,
+          "method": "chinese",
+          "text": "城市榻影講座\n2026年11月23日\n時間: 19:00-2000\n地點: 市民活動中心201室\n活動資訊辨識测試"
+        },
+        {
+          "scale": 0.5,
+          "method": "chinese",
+          "text": "城市攝影議座\n2026年11月23日\n時問: 19:00-20:00\n地點: 市民活勤中心201室\n活動資訊辨識测試"
+        },
+        {
+          "scale": 0.3,
+          "method": "chinese",
+          "text": "城市攝影講座\n2026年11月23日\n時聞: 19:00-20:00\n地點: 市民活動中心201室\n活動資訊辨識测試"
+        },
+        {
+          "method": "traditional_lstm",
+          "lines": 5
+        }
+      ],
+      "lines": [
+        {
+          "selected": "城市攝影講座",
+          "alternatives": [
+            {
+              "text": "城市榻影講座",
+              "confidence": 0.50716144,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 82
+            },
+            {
+              "text": "城市攝影議座",
+              "confidence": 0.41731772,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 45
+            },
+            {
+              "text": "城市攝影講座",
+              "confidence": 0.5800781,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 30
+            },
+            {
+              "text": "城市攝影講座",
+              "confidence": 0.95633346,
+              "scale": 1,
+              "method": "traditional_lstm",
+              "height_px": 82
+            }
+          ],
+          "different_results": true
+        },
+        {
+          "selected": "2026年11月23日",
+          "alternatives": [
+            {
+              "text": "2026年11月23日",
+              "confidence": 0.83735794,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 76
+            },
+            {
+              "text": "2026年11月23日",
+              "confidence": 0.8394886,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 38
+            },
+            {
+              "text": "2026年11月23日",
+              "confidence": 0.8394886,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 20
+            }
+          ],
+          "different_results": false
+        },
+        {
+          "selected": "時間 : 19:00-20:00",
+          "alternatives": [
+            {
+              "text": "時間: 19:00-2000",
+              "confidence": 0.7421875,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 62
+            },
+            {
+              "text": "時問: 19:00-20:00",
+              "confidence": 0.671317,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 33
+            },
+            {
+              "text": "時聞: 19:00-20:00",
+              "confidence": 0.59626114,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 21
+            },
+            {
+              "text": "時間 : 19:00-20:00",
+              "confidence": 0.9153443,
+              "scale": 1,
+              "method": "traditional_lstm",
+              "height_px": 60
+            }
+          ],
+          "different_results": true
+        },
+        {
+          "selected": "地點: 市民活動中心201室",
+          "alternatives": [
+            {
+              "text": "地點: 市民活動中心201室",
+              "confidence": 0.70703125,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 54
+            },
+            {
+              "text": "地點: 市民活勤中心201室",
+              "confidence": 0.68028843,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 27
+            },
+            {
+              "text": "地點: 市民活動中心201室",
+              "confidence": 0.6298077,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 16
+            }
+          ],
+          "different_results": true
+        },
+        {
+          "selected": "活動資訊辨識測試",
+          "alternatives": [
+            {
+              "text": "活動資訊辨識测試",
+              "confidence": 0.58251953,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 42
+            },
+            {
+              "text": "活動資訊辨識测試",
+              "confidence": 0.58740234,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 21
+            },
+            {
+              "text": "活動資訊辨識测試",
+              "confidence": 0.49072266,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 13
+            },
+            {
+              "text": "活動資訊辨識測試",
+              "confidence": 0.93280137,
+              "scale": 1,
+              "method": "traditional_lstm",
+              "height_px": 42
+            }
+          ],
+          "different_results": true
+        }
+      ],
+      "disagreement_lines": 4,
+      "confidence_is_accuracy": false
+    },
+    "ms": 646
+  },
+  {
+    "image": "dev-english.png",
+    "variant": "final",
+    "text": "Photography Workshop\nDate: 2026-12-07\nTime: 10:30-12:00\nLocation: Room 201",
+    "baseline": "Photography Workshop\nDate: 2026-12-07\nTime: 10:30-12:00\nLocation: Room 201",
+    "evidence": {
+      "engine": "bundled_mlkit_multiscale_plus_traditional_lstm",
+      "raw_original": "Photography Workshop\nDate: 2026-12-07\nTime: 10:30-12:00\nLocation: Room 201",
+      "passes": [
+        {
+          "scale": 1,
+          "method": "chinese",
+          "text": "Photography Workshop\nDate: 2026-12-07\nTime: 10:30-12:00\nLocation: Room 201"
+        },
+        {
+          "scale": 0.5,
+          "method": "chinese",
+          "text": "Photography Workshop\nDate: 2026-12-07\nTime: 10:30-12:00\nLocation: Room 201"
+        },
+        {
+          "scale": 0.3,
+          "method": "chinese",
+          "text": "Photography Workshop\nDate: 2026-12-07\nTime: 10:30-12:00\nLocation: Room 201"
+        },
+        {
+          "scale": 1,
+          "method": "latin",
+          "text": "Photography Workshop\nDate: 2026-12-07\nTime: 10:30-12:00\nLocation: Room 201"
+        }
+      ],
+      "lines": [
+        {
+          "selected": "Photography Workshop",
+          "alternatives": [
+            {
+              "text": "Photography Workshop",
+              "confidence": 0.8935033,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 64
+            },
+            {
+              "text": "Photography Workshop",
+              "confidence": 0.8815789,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 32
+            },
+            {
+              "text": "Photography Workshop",
+              "confidence": 0.8511513,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 19
+            },
+            {
+              "text": "Photography Workshop",
+              "confidence": 0.8935033,
+              "scale": 1,
+              "method": "latin",
+              "height_px": 64
+            }
+          ],
+          "different_results": false
+        },
+        {
+          "selected": "Date: 2026-12-07",
+          "alternatives": [
+            {
+              "text": "Date: 2026-12-07",
+              "confidence": 0.8421875,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 39
+            },
+            {
+              "text": "Date: 2026-12-07",
+              "confidence": 0.8455729,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 19
+            },
+            {
+              "text": "Date: 2026-12-07",
+              "confidence": 0.8197917,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 15
+            },
+            {
+              "text": "Date: 2026-12-07",
+              "confidence": 0.8421875,
+              "scale": 1,
+              "method": "latin",
+              "height_px": 39
+            }
+          ],
+          "different_results": false
+        },
+        {
+          "selected": "Time: 10:30-12:00",
+          "alternatives": [
+            {
+              "text": "Time: 10:30-12:00",
+              "confidence": 0.8112793,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 38
+            },
+            {
+              "text": "Time: 10:30-12:00",
+              "confidence": 0.8117676,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 19
+            },
+            {
+              "text": "Time: 10:30-12:00",
+              "confidence": 0.8256836,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 12
+            },
+            {
+              "text": "Time: 10:30-12:00",
+              "confidence": 0.8112793,
+              "scale": 1,
+              "method": "latin",
+              "height_px": 38
+            }
+          ],
+          "different_results": false
+        },
+        {
+          "selected": "Location: Room 201",
+          "alternatives": [
+            {
+              "text": "Location: Room 201",
+              "confidence": 0.8540039,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 42
+            },
+            {
+              "text": "Location: Room 201",
+              "confidence": 0.87475586,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 17
+            },
+            {
+              "text": "Location: Room 201",
+              "confidence": 0.8654785,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 10
+            },
+            {
+              "text": "Location: Room 201",
+              "confidence": 0.8540039,
+              "scale": 1,
+              "method": "latin",
+              "height_px": 42
+            }
+          ],
+          "different_results": false
+        }
+      ],
+      "disagreement_lines": 0,
+      "confidence_is_accuracy": false
+    },
+    "ms": 293
+  },
+  {
+    "image": "dev-music.png",
+    "variant": "final",
+    "text": "社區音樂會\n日期 : 2026年12月05日\n時間 : 14:00-16:00\n地點 : 文化中心音樂廳",
+    "baseline": "社區音樂會\n日期: 2026年1205日\n時聞: 14:00-16:00\n地點: 文化中心音樂廳",
+    "evidence": {
+      "engine": "bundled_mlkit_multiscale_plus_traditional_lstm",
+      "raw_original": "社區音樂會\n日期: 2026年1205日\n時聞: 14:00-16:00\n地點: 文化中心音樂廳",
+      "passes": [
+        {
+          "scale": 1,
+          "method": "chinese",
+          "text": "社區音樂會\n日期: 2026年1205日\n時聞: 14:00-16:00\n地點: 文化中心音樂廳"
+        },
+        {
+          "scale": 0.5,
+          "method": "chinese",
+          "text": "社區音樂會\n日期: 2026年12月05日\n時間: 14:00-16:00\n地點: 文化中心音樂廳"
+        },
+        {
+          "scale": 0.3,
+          "method": "chinese",
+          "text": "社區育樂會\n日期: 2026年12月05日\n|時問:14:00-16:00\n地點:文化中心音樂廳"
+        },
+        {
+          "method": "traditional_lstm",
+          "lines": 4
+        }
+      ],
+      "lines": [
+        {
+          "selected": "社區音樂會",
+          "alternatives": [
+            {
+              "text": "社區音樂會",
+              "confidence": 0.5570313,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 56
+            },
+            {
+              "text": "社區音樂會",
+              "confidence": 0.559375,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 28
+            },
+            {
+              "text": "社區育樂會",
+              "confidence": 0.57109374,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 17
+            },
+            {
+              "text": "社區音樂會",
+              "confidence": 0.9573724,
+              "scale": 1,
+              "method": "traditional_lstm",
+              "height_px": 55
+            }
+          ],
+          "different_results": true
+        },
+        {
+          "selected": "日期 : 2026年12月05日",
+          "alternatives": [
+            {
+              "text": "日期: 2026年1205日",
+              "confidence": 0.7782452,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 48
+            },
+            {
+              "text": "日期: 2026年12月05日",
+              "confidence": 0.7907366,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 24
+            },
+            {
+              "text": "日期: 2026年12月05日",
+              "confidence": 0.7410714,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 14
+            },
+            {
+              "text": "日期 : 2026年12月05日",
+              "confidence": 0.893464,
+              "scale": 1,
+              "method": "traditional_lstm",
+              "height_px": 48
+            }
+          ],
+          "different_results": true
+        },
+        {
+          "selected": "時間 : 14:00-16:00",
+          "alternatives": [
+            {
+              "text": "時聞: 14:00-16:00",
+              "confidence": 0.6476005,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 52
+            },
+            {
+              "text": "時間: 14:00-16:00",
+              "confidence": 0.6347656,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 25
+            },
+            {
+              "text": "|時問:14:00-16:00",
+              "confidence": 0.58984375,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 14
+            },
+            {
+              "text": "時間 : 14:00-16:00",
+              "confidence": 0.8782859,
+              "scale": 1,
+              "method": "traditional_lstm",
+              "height_px": 47
+            }
+          ],
+          "different_results": true
+        },
+        {
+          "selected": "地點 : 文化中心音樂廳",
+          "alternatives": [
+            {
+              "text": "地點: 文化中心音樂廳",
+              "confidence": 0.6929687,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 44
+            },
+            {
+              "text": "地點: 文化中心音樂廳",
+              "confidence": 0.69570315,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 22
+            },
+            {
+              "text": "地點:文化中心音樂廳",
+              "confidence": 0.596875,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 16
+            },
+            {
+              "text": "地點 : 文化中心音樂廳",
+              "confidence": 0.9086086,
+              "scale": 1,
+              "method": "traditional_lstm",
+              "height_px": 43
+            }
+          ],
+          "different_results": false
+        }
+      ],
+      "disagreement_lines": 3,
+      "confidence_is_accuracy": false
+    },
+    "ms": 632
+  },
+  {
+    "image": "test-book.png",
+    "variant": "final",
+    "text": "週末讀書會\n日期: 2026年12月12日\n時間 : 10:00-11:30\n地點 :市立圖書館研習室",
+    "baseline": "週末讀書會\n日期: 2026年12月12日\n時問: 10:00-11:30\n地點: 市立圖晝館研置室",
+    "evidence": {
+      "engine": "bundled_mlkit_multiscale_plus_traditional_lstm",
+      "raw_original": "週末讀書會\n日期: 2026年12月12日\n時問: 10:00-11:30\n地點: 市立圖晝館研置室",
+      "passes": [
+        {
+          "scale": 1,
+          "method": "chinese",
+          "text": "週末讀書會\n日期: 2026年12月12日\n時問: 10:00-11:30\n地點: 市立圖晝館研置室"
+        },
+        {
+          "scale": 0.5,
+          "method": "chinese",
+          "text": "週末讀晝會\n日期: 2026年12月12日\n時問: 10:00-11:30\n地點: 市立圖畫館研習室"
+        },
+        {
+          "scale": 0.3,
+          "method": "chinese",
+          "text": "週末讀書會\n日期: 2026年12月12日\n|時間:10:00-11:30\n地點: 市立国書館研習室"
+        },
+        {
+          "method": "traditional_lstm",
+          "lines": 7
+        }
+      ],
+      "lines": [
+        {
+          "selected": "週末讀書會",
+          "alternatives": [
+            {
+              "text": "週末讀書會",
+              "confidence": 0.4171875,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 70
+            },
+            {
+              "text": "週末讀晝會",
+              "confidence": 0.41953126,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 34
+            },
+            {
+              "text": "週末讀書會",
+              "confidence": 0.42578125,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 23
+            }
+          ],
+          "different_results": true
+        },
+        {
+          "selected": "日期: 2026年12月12日",
+          "alternatives": [
+            {
+              "text": "日期: 2026年12月12日",
+              "confidence": 0.81780136,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 55
+            },
+            {
+              "text": "日期: 2026年12月12日",
+              "confidence": 0.78627235,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 24
+            },
+            {
+              "text": "日期: 2026年12月12日",
+              "confidence": 0.79464287,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 14
+            }
+          ],
+          "different_results": false
+        },
+        {
+          "selected": "時間 : 10:00-11:30",
+          "alternatives": [
+            {
+              "text": "時問: 10:00-11:30",
+              "confidence": 0.6077009,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 52
+            },
+            {
+              "text": "時問: 10:00-11:30",
+              "confidence": 0.6074219,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 26
+            },
+            {
+              "text": "|時間:10:00-11:30",
+              "confidence": 0.62395835,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 14
+            },
+            {
+              "text": "時間 : 10:00-11:30",
+              "confidence": 0.87994605,
+              "scale": 1,
+              "method": "traditional_lstm",
+              "height_px": 47
+            }
+          ],
+          "different_results": true
+        },
+        {
+          "selected": "地點 :市立圖書館研習室",
+          "alternatives": [
+            {
+              "text": "地點: 市立圖晝館研置室",
+              "confidence": 0.63884944,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 44
+            },
+            {
+              "text": "地點: 市立圖畫館研習室",
+              "confidence": 0.625,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 22
+            },
+            {
+              "text": "地點: 市立国書館研習室",
+              "confidence": 0.5884233,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 14
+            },
+            {
+              "text": "地點 :市立圖書館研習室",
+              "confidence": 0.86168635,
+              "scale": 1,
+              "method": "traditional_lstm",
+              "height_px": 43
+            }
+          ],
+          "different_results": true
+        }
+      ],
+      "disagreement_lines": 3,
+      "confidence_is_accuracy": false
+    },
+    "ms": 661
+  },
+  {
+    "image": "test-career.png",
+    "variant": "final",
+    "text": "日期 : 2026年12月13日\n時間:13:30-15:00\n地點:責年中心101室",
+    "baseline": "日期: 2026年12月13日\n時間:13:30-15:00\n地點:青責年中心101室",
+    "evidence": {
+      "engine": "bundled_mlkit_multiscale_plus_traditional_lstm",
+      "raw_original": "日期: 2026年12月13日\n時間:13:30-15:00\n地點:青責年中心101室",
+      "passes": [
+        {
+          "scale": 1,
+          "method": "chinese",
+          "text": "日期: 2026年12月13日\n時間:13:30-15:00\n地點:青責年中心101室"
+        },
+        {
+          "scale": 0.5,
+          "method": "chinese",
+          "text": "日期: 2026年12月13日\n時間:13:30-15:00\n地點:責年中心101室"
+        },
+        {
+          "scale": 0.3,
+          "method": "chinese",
+          "text": "日期: 2026年12月13日\n時間: 13:30-15:00\n地點:青年中心101室"
+        },
+        {
+          "method": "traditional_lstm",
+          "lines": 3
+        }
+      ],
+      "lines": [
+        {
+          "selected": "日期 : 2026年12月13日",
+          "alternatives": [
+            {
+              "text": "日期: 2026年12月13日",
+              "confidence": 0.7737165,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 55
+            },
+            {
+              "text": "日期: 2026年12月13日",
+              "confidence": 0.77734375,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 28
+            },
+            {
+              "text": "日期: 2026年12月13日",
+              "confidence": 0.6749442,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 14
+            },
+            {
+              "text": "日期 : 2026年12月13日",
+              "confidence": 0.89895284,
+              "scale": 1,
+              "method": "traditional_lstm",
+              "height_px": 48
+            }
+          ],
+          "different_results": false
+        },
+        {
+          "selected": "時間:13:30-15:00",
+          "alternatives": [
+            {
+              "text": "時間:13:30-15:00",
+              "confidence": 0.74637276,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 52
+            },
+            {
+              "text": "時間:13:30-15:00",
+              "confidence": 0.73660713,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 25
+            },
+            {
+              "text": "時間: 13:30-15:00",
+              "confidence": 0.5644531,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 18
+            }
+          ],
+          "different_results": false
+        },
+        {
+          "selected": "地點:責年中心101室",
+          "alternatives": [
+            {
+              "text": "地點:青責年中心101室",
+              "confidence": 0.62369794,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 42
+            },
+            {
+              "text": "地點:責年中心101室",
+              "confidence": 0.6303267,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 22
+            },
+            {
+              "text": "地點:青年中心101室",
+              "confidence": 0.5816761,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 13
+            }
+          ],
+          "different_results": true
+        }
+      ],
+      "disagreement_lines": 1,
+      "confidence_is_accuracy": false
+    },
+    "ms": 607
+  },
+  {
+    "image": "test-english.png",
+    "variant": "final",
+    "text": "Community Meetup\nDate: 2026-12-16\nTime: 18:30-20:00\nLocation: City Hall Room 305",
+    "baseline": "Community Meetup\nDate: 2026-12-16\nTime: 18:30-20:00\nLocation: City Hall Room 305",
+    "evidence": {
+      "engine": "bundled_mlkit_multiscale_plus_traditional_lstm",
+      "raw_original": "Community Meetup\nDate: 2026-12-16\nTime: 18:30-20:00\nLocation: City Hall Room 305",
+      "passes": [
+        {
+          "scale": 1,
+          "method": "chinese",
+          "text": "Community Meetup\nDate: 2026-12-16\nTime: 18:30-20:00\nLocation: City Hall Room 305"
+        },
+        {
+          "scale": 0.5,
+          "method": "chinese",
+          "text": "Community Meetup\nDate: 2026-12-16\nTime: 18:30-20:00\nLocation: City Hall Room 305"
+        },
+        {
+          "scale": 0.3,
+          "method": "chinese",
+          "text": "Community Meetup\nDate: 2026-12-16\nTime: 18:30-20:00\nLocation: City Hall Room 305"
+        },
+        {
+          "scale": 1,
+          "method": "latin",
+          "text": "Community Meetup\nDate: 2026-12-16\nTime: 18:30-20:00\nLocation: City Hall Room 305"
+        }
+      ],
+      "lines": [
+        {
+          "selected": "Community Meetup",
+          "alternatives": [
+            {
+              "text": "Community Meetup",
+              "confidence": 0.8875,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 72
+            },
+            {
+              "text": "Community Meetup",
+              "confidence": 0.89947915,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 35
+            },
+            {
+              "text": "Community Meetup",
+              "confidence": 0.8570312,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 20
+            },
+            {
+              "text": "Community Meetup",
+              "confidence": 0.8875,
+              "scale": 1,
+              "method": "latin",
+              "height_px": 72
+            }
+          ],
+          "different_results": false
+        },
+        {
+          "selected": "Date: 2026-12-16",
+          "alternatives": [
+            {
+              "text": "Date: 2026-12-16",
+              "confidence": 0.8265625,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 39
+            },
+            {
+              "text": "Date: 2026-12-16",
+              "confidence": 0.80833334,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 19
+            },
+            {
+              "text": "Date: 2026-12-16",
+              "confidence": 0.81822914,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 12
+            },
+            {
+              "text": "Date: 2026-12-16",
+              "confidence": 0.8265625,
+              "scale": 1,
+              "method": "latin",
+              "height_px": 39
+            }
+          ],
+          "different_results": false
+        },
+        {
+          "selected": "Time: 18:30-20:00",
+          "alternatives": [
+            {
+              "text": "Time: 18:30-20:00",
+              "confidence": 0.8342285,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 38
+            },
+            {
+              "text": "Time: 18:30-20:00",
+              "confidence": 0.8469238,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 19
+            },
+            {
+              "text": "Time: 18:30-20:00",
+              "confidence": 0.8359375,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 12
+            },
+            {
+              "text": "Time: 18:30-20:00",
+              "confidence": 0.8342285,
+              "scale": 1,
+              "method": "latin",
+              "height_px": 38
+            }
+          ],
+          "different_results": false
+        },
+        {
+          "selected": "Location: City Hall Room 305",
+          "alternatives": [
+            {
+              "text": "Location: City Hall Room 305",
+              "confidence": 0.8803711,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 44
+            },
+            {
+              "text": "Location: City Hall Room 305",
+              "confidence": 0.8927409,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 20
+            },
+            {
+              "text": "Location: City Hall Room 305",
+              "confidence": 0.8772786,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 12
+            },
+            {
+              "text": "Location: City Hall Room 305",
+              "confidence": 0.8803711,
+              "scale": 1,
+              "method": "latin",
+              "height_px": 44
+            }
+          ],
+          "different_results": false
+        }
+      ],
+      "disagreement_lines": 0,
+      "confidence_is_accuracy": false
+    },
+    "ms": 588
+  },
+  {
+    "image": "test-environment.png",
+    "variant": "final",
+    "text": "環境保護工作坊\n日期: 2026年12月15日\n時間 : 14:00-16:30\n地點:社區活動中心",
+    "baseline": "環境保護工作坊\n日期: 2026年12月15日\n時問: 14:00-16:30\n地點: 社區活動中心",
+    "evidence": {
+      "engine": "bundled_mlkit_multiscale_plus_traditional_lstm",
+      "raw_original": "環境保護工作坊\n日期: 2026年12月15日\n時問: 14:00-16:30\n地點: 社區活動中心",
+      "passes": [
+        {
+          "scale": 1,
+          "method": "chinese",
+          "text": "環境保護工作坊\n日期: 2026年12月15日\n時問: 14:00-16:30\n地點: 社區活動中心"
+        },
+        {
+          "scale": 0.5,
+          "method": "chinese",
+          "text": "環境保護工作坊\n日期: 2026年12月15 日\n時問: 14:00-16:30\n地點: 杜區活動中心"
+        },
+        {
+          "scale": 0.3,
+          "method": "chinese",
+          "text": "環境保護作坊\n日期: 2026年12月15日\n時間: 14:00-16:30\n地點:社區活動中心"
+        },
+        {
+          "method": "traditional_lstm",
+          "lines": 4
+        }
+      ],
+      "lines": [
+        {
+          "selected": "環境保護工作坊",
+          "alternatives": [
+            {
+              "text": "環境保護工作坊",
+              "confidence": 0.61216515,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 56
+            },
+            {
+              "text": "環境保護工作坊",
+              "confidence": 0.61272323,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 28
+            },
+            {
+              "text": "環境保護作坊",
+              "confidence": 0.62109375,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 17
+            },
+            {
+              "text": "環境保護工作坊",
+              "confidence": 0.9552579,
+              "scale": 1,
+              "method": "traditional_lstm",
+              "height_px": 56
+            }
+          ],
+          "different_results": true
+        },
+        {
+          "selected": "日期: 2026年12月15日",
+          "alternatives": [
+            {
+              "text": "日期: 2026年12月15日",
+              "confidence": 0.8197545,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 48
+            },
+            {
+              "text": "日期: 2026年12月15 日",
+              "confidence": 0.80887276,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 28
+            },
+            {
+              "text": "日期: 2026年12月15日",
+              "confidence": 0.8250558,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 14
+            }
+          ],
+          "different_results": false
+        },
+        {
+          "selected": "時間 : 14:00-16:30",
+          "alternatives": [
+            {
+              "text": "時問: 14:00-16:30",
+              "confidence": 0.672712,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 54
+            },
+            {
+              "text": "時問: 14:00-16:30",
+              "confidence": 0.70563614,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 27
+            },
+            {
+              "text": "時間: 14:00-16:30",
+              "confidence": 0.6699219,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 14
+            },
+            {
+              "text": "時間 : 14:00-16:30",
+              "confidence": 0.88661104,
+              "scale": 1,
+              "method": "traditional_lstm",
+              "height_px": 47
+            }
+          ],
+          "different_results": true
+        },
+        {
+          "selected": "地點:社區活動中心",
+          "alternatives": [
+            {
+              "text": "地點: 社區活動中心",
+              "confidence": 0.62109375,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 42
+            },
+            {
+              "text": "地點: 杜區活動中心",
+              "confidence": 0.63064235,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 21
+            },
+            {
+              "text": "地點:社區活動中心",
+              "confidence": 0.64626735,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 15
+            },
+            {
+              "text": "地點:社區活動中心",
+              "confidence": 0.92209303,
+              "scale": 1,
+              "method": "traditional_lstm",
+              "height_px": 43
+            }
+          ],
+          "different_results": true
+        }
+      ],
+      "disagreement_lines": 3,
+      "confidence_is_accuracy": false
+    },
+    "ms": 744
+  },
+  {
+    "image": "test-exhibition.png",
+    "variant": "final",
+    "text": "秋季藝術展覽\n日期 : 2026年12月14日\n時問: 09:00-17:00\n地點 : 文化園區展覽館",
+    "baseline": "秋季藝術展覽\n日期: 2026年12月14日\n時問: 09:00-17:00\n地點:文化園區展覽館",
+    "evidence": {
+      "engine": "bundled_mlkit_multiscale_plus_traditional_lstm",
+      "raw_original": "秋季藝術展覽\n日期: 2026年12月14日\n時問: 09:00-17:00\n地點:文化園區展覽館",
+      "passes": [
+        {
+          "scale": 1,
+          "method": "chinese",
+          "text": "秋季藝術展覽\n日期: 2026年12月14日\n時問: 09:00-17:00\n地點:文化園區展覽館"
+        },
+        {
+          "scale": 0.5,
+          "method": "chinese",
+          "text": "秋季藝術展覽\n日期:2026年12月14日\n時間: 09:00-17:00\n地點: 女化園區展覽館"
+        },
+        {
+          "scale": 0.3,
+          "method": "chinese",
+          "text": "秋季藝術展覽\n日期: 2026年12月14日\n時問: 09:00-17:00\n地點: 文化園區展覽館"
+        },
+        {
+          "method": "traditional_lstm",
+          "lines": 3
+        }
+      ],
+      "lines": [
+        {
+          "selected": "秋季藝術展覽",
+          "alternatives": [
+            {
+              "text": "秋季藝術展覽",
+              "confidence": 0.4921875,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 66
+            },
+            {
+              "text": "秋季藝術展覽",
+              "confidence": 0.49739584,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 33
+            },
+            {
+              "text": "秋季藝術展覽",
+              "confidence": 0.5911458,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 20
+            }
+          ],
+          "different_results": false
+        },
+        {
+          "selected": "日期 : 2026年12月14日",
+          "alternatives": [
+            {
+              "text": "日期: 2026年12月14日",
+              "confidence": 0.73967636,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 50
+            },
+            {
+              "text": "日期:2026年12月14日",
+              "confidence": 0.7748326,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 26
+            },
+            {
+              "text": "日期: 2026年12月14日",
+              "confidence": 0.7561384,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 18
+            },
+            {
+              "text": "日期 : 2026年12月14日",
+              "confidence": 0.8784392,
+              "scale": 1,
+              "method": "traditional_lstm",
+              "height_px": 48
+            }
+          ],
+          "different_results": false
+        },
+        {
+          "selected": "時問: 09:00-17:00",
+          "alternatives": [
+            {
+              "text": "時問: 09:00-17:00",
+              "confidence": 0.6453683,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 55
+            },
+            {
+              "text": "時間: 09:00-17:00",
+              "confidence": 0.6163505,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 29
+            },
+            {
+              "text": "時問: 09:00-17:00",
+              "confidence": 0.5984933,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 20
+            }
+          ],
+          "different_results": true
+        },
+        {
+          "selected": "地點 : 文化園區展覽館",
+          "alternatives": [
+            {
+              "text": "地點:文化園區展覽館",
+              "confidence": 0.6984375,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 43
+            },
+            {
+              "text": "地點: 女化園區展覽館",
+              "confidence": 0.71796876,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 22
+            },
+            {
+              "text": "地點: 文化園區展覽館",
+              "confidence": 0.5523437,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 13
+            },
+            {
+              "text": "地點 : 文化園區展覽館",
+              "confidence": 0.8784232,
+              "scale": 1,
+              "method": "traditional_lstm",
+              "height_px": 43
+            }
+          ],
+          "different_results": true
+        }
+      ],
+      "disagreement_lines": 2,
+      "confidence_is_accuracy": false
+    },
+    "ms": 593
+  },
+  {
+    "image": "test-small.png",
+    "variant": "final",
+    "text": "健康生活講座\n日期:2026年12月17日\n時間 : 15:00-16:00\n地點 : 市民講堂",
+    "baseline": "健庫生活講座\n日期:2026年12月17日\n時間:15:00-16:00\n地點: 市民議堂",
+    "evidence": {
+      "engine": "bundled_mlkit_multiscale_plus_traditional_lstm",
+      "raw_original": "健庫生活講座\n日期:2026年12月17日\n時間:15:00-16:00\n地點: 市民議堂",
+      "passes": [
+        {
+          "scale": 1,
+          "method": "chinese",
+          "text": "健庫生活講座\n日期:2026年12月17日\n時間:15:00-16:00\n地點: 市民議堂"
+        },
+        {
+          "scale": 0.5,
+          "method": "chinese",
+          "text": "健康生活講座\n日期:2026年12月17日\n時閒:15:00-16:00\n地點: 市民議堂"
+        },
+        {
+          "scale": 0.3,
+          "method": "chinese",
+          "text": "健康生活編座\n日期: 2026年12月17日\n時問:15:00-16:00\n地點: 市民講堂"
+        },
+        {
+          "method": "traditional_lstm",
+          "lines": 4
+        }
+      ],
+      "lines": [
+        {
+          "selected": "健康生活講座",
+          "alternatives": [
+            {
+              "text": "健庫生活講座",
+              "confidence": 0.5286458,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 38
+            },
+            {
+              "text": "健康生活講座",
+              "confidence": 0.52213544,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 19
+            },
+            {
+              "text": "健康生活編座",
+              "confidence": 0.5345052,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 14
+            },
+            {
+              "text": "健康生活講座",
+              "confidence": 0.893519,
+              "scale": 1,
+              "method": "traditional_lstm",
+              "height_px": 38
+            }
+          ],
+          "different_results": true
+        },
+        {
+          "selected": "日期:2026年12月17日",
+          "alternatives": [
+            {
+              "text": "日期:2026年12月17日",
+              "confidence": 0.81529015,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 50
+            },
+            {
+              "text": "日期:2026年12月17日",
+              "confidence": 0.8138951,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 25
+            },
+            {
+              "text": "日期: 2026年12月17日",
+              "confidence": 0.76841515,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 17
+            }
+          ],
+          "different_results": false
+        },
+        {
+          "selected": "時間 : 15:00-16:00",
+          "alternatives": [
+            {
+              "text": "時間:15:00-16:00",
+              "confidence": 0.639788,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 54
+            },
+            {
+              "text": "時閒:15:00-16:00",
+              "confidence": 0.6420201,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 27
+            },
+            {
+              "text": "時問:15:00-16:00",
+              "confidence": 0.58203125,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 18
+            },
+            {
+              "text": "時間 : 15:00-16:00",
+              "confidence": 0.88524556,
+              "scale": 1,
+              "method": "traditional_lstm",
+              "height_px": 48
+            }
+          ],
+          "different_results": true
+        },
+        {
+          "selected": "地點 : 市民講堂",
+          "alternatives": [
+            {
+              "text": "地點: 市民議堂",
+              "confidence": 0.5842634,
+              "scale": 1,
+              "method": "chinese",
+              "height_px": 44
+            },
+            {
+              "text": "地點: 市民議堂",
+              "confidence": 0.58984375,
+              "scale": 0.5,
+              "method": "chinese",
+              "height_px": 22
+            },
+            {
+              "text": "地點: 市民講堂",
+              "confidence": 0.64453125,
+              "scale": 0.3,
+              "method": "chinese",
+              "height_px": 15
+            },
+            {
+              "text": "地點 : 市民講堂",
+              "confidence": 0.9071154,
+              "scale": 1,
+              "method": "traditional_lstm",
+              "height_px": 43
+            }
+          ],
+          "different_results": true
+        }
+      ],
+      "disagreement_lines": 3,
+      "confidence_is_accuracy": false
+    },
+    "ms": 593
+  }
+]

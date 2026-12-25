@@ -1,0 +1,108 @@
+{
+  "versionCode": 22,
+  "versionName": "0.9.1-startup",
+  "package": "com.group7.eventtodo.qa",
+  "device": "Galaxy A51 / Android 13",
+  "checks_passed": 65,
+  "suites": {
+    "startup": {
+      "passed": true,
+      "checks": {
+        "only_brand_text_no_slogan": true,
+        "brand_uses_navy": true,
+        "loading_is_indeterminate": true,
+        "shutter_completes_once": true,
+        "failure_stops_loading": true,
+        "failure_offers_retry": true,
+        "retry_fires_once_and_resumes_loading": true,
+        "disposed_screen_never_navigates": true
+      },
+      "count": 8
+    },
+    "visual": {
+      "passed": true,
+      "checks": {
+        "navigation_icon_centers_aligned": true,
+        "navigation_fills_root_width": true,
+        "navigation_equal_width_buttons": true,
+        "navigation_flush_with_bottom": true,
+        "navigation_blends_with_page": true,
+        "navigation_has_one_feedback_layer": true,
+        "tap_keeps_same_feedback_drawable": true,
+        "same_tab_does_not_rebuild_page": true,
+        "weekly_seven_columns": true,
+        "weekly_early_late_hours_preserved": true,
+        "weekly_all_timed_fixtures_visible": true,
+        "unknown_time_not_given_fake_duration": true,
+        "conflicts_have_separate_lanes": true,
+        "weekly_keeps_lower_priority_events": true,
+        "repeat_occurrences_share_color": true,
+        "weekly_reselect_keeps_view_and_feedback": true,
+        "weekday_header_stays_fixed": true,
+        "day_header_opens_readable_agenda": true,
+        "unknown_activity_is_accessible": true,
+        "weekday_pills_share_alignment": true,
+        "weekday_single_tap_toggles_once": true,
+        "field_label_and_value_share_text_start": true,
+        "spinner_label_and_value_share_text_start": true,
+        "editor_footer_above_keyboard": true,
+        "single_add_tap_opens_one_panel": true,
+        "menu_text_alignment_and_full_visibility": true,
+        "fixture_operations_keep_original_ids": true
+      },
+      "count": 27
+    },
+    "planner": {
+      "passed": true,
+      "checks": {
+        "chat_replaces_more": true,
+        "settings_in_header": true,
+        "five_vector_navigation_icons_without_text": true,
+        "composer_above_keyboard": true,
+        "generic_create_asks_name": true,
+        "generic_create_no_premature_draft": true,
+        "guided_asks_date": true,
+        "guided_asks_time": true,
+        "guided_asks_location": true,
+        "guided_ready_for_confirmation": true,
+        "guided_conversation_does_not_save": true,
+        "draft_does_not_write": true,
+        "calendar_category_review": true,
+        "assistant_create_commits_once": true,
+        "讀書會_all_conflict_options": true,
+        "second_event_hidden": true,
+        "運動_all_conflict_options": true,
+        "chain_keeps_first_and_third": true,
+        "聚餐_all_conflict_options": true,
+        "four_events_no_loss": true,
+        "query_shows_hidden_events": true,
+        "delete_confirmation_no_mutation": true,
+        "delete_confirmed": true,
+        "delete_undo": true,
+        "type_switch_preserves_title": true,
+        "type_switch_preserves_weekdays": true,
+        "weekly_three_occurrences": true,
+        "weekly_series_link": true,
+        "calendar_april": true,
+        "calendar_priority_marker": true
+      },
+      "count": 30
+    }
+  },
+  "data_preservation": {
+    "tasks": {
+      "before": 8,
+      "after": 8,
+      "unchanged": true
+    },
+    "reminders": {
+      "before": 0,
+      "after": 0,
+      "unchanged": true
+    }
+  },
+  "cold_launch_reached_home": true,
+  "apk_sha256": "441f2c497c6aabb8c3e15f02008667acbb55c9d9bbc4b91ad73c31c8c26f62ca",
+  "published": false,
+  "scope_note": "Planner and navigation suites ran before the final splash-asset padding and loading-bar thickness adjustment; startup checks and cold launch were repeated on the final APK."
+}

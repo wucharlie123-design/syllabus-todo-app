@@ -1,0 +1,33 @@
+{
+  "version": "0.11.0",
+  "version_code": 29,
+  "app_name": "SnaPlan",
+  "package": "com.group7.eventtodo.qa",
+  "device": "Galaxy A51 / Android 13",
+  "python_tests": 285,
+  "desktop_regression_tests": 25,
+  "visual_checks": 33,
+  "planner_flow_checks": 30,
+  "media_reminder_checks": 29,
+  "calendar_checks": 24,
+  "real_calendar_provider_checks": 11,
+  "startup_checks": 10,
+  "ocr_native_checks": 9,
+  "cloud_protocol_consent_checks": 11,
+  "source_data_unchanged": {
+    "tasks": true,
+    "reminders": true,
+    "external_calendar_links": true,
+    "event_series": true
+  },
+  "retained_tasks": 8,
+  "retained_reminders": 0,
+  "build_passed": true,
+  "lint_errors": 0,
+  "lint_warnings": 69,
+  "google_server_sync_verified": false,
+  "real_camera_capture_deferred": true,
+  "cloud_paid_inference_performed": false,
+  "github_publication": "pending_network",
+  "source_architecture": "Python portable domain/view models and vector catalog; Kotlin platform adapters"
+}

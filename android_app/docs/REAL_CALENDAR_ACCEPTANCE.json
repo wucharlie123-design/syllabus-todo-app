@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "checks": {
+    "preview_does_not_write": true,
+    "real_provider_create": true,
+    "real_provider_preserves_time": true,
+    "repeat_sync_is_idempotent": true,
+    "source_edit_previews_update": true,
+    "real_provider_updates_same_copy": true,
+    "real_provider_updates_time": true,
+    "source_delete_previews_owned_removal": true,
+    "real_provider_deletes_test_copy": true,
+    "test_copy_cleaned_up": true,
+    "original_tasks_preserved": true
+  },
+  "real_calendar_provider": true,
+  "google_server_sync_verified": false,
+  "version": "0.10.2-calendar-provider",
+  "version_code": 28,
+  "device": "Galaxy A51 / Android 13",
+  "original_tasks": 8,
+  "original_reminders": 0,
+  "public_release_updated": false
+}

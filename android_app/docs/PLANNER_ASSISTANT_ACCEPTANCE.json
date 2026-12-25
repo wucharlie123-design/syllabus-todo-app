@@ -1,0 +1,52 @@
+{
+  "version": "0.8.1-chat-tab",
+  "package": "com.group7.eventtodo.qa",
+  "python_tests": {
+    "passed": 107,
+    "failed": 0
+  },
+  "assembleDebug": "passed",
+  "lintDebug": {
+    "status": "passed",
+    "errors": 0
+  },
+  "apk_sha256": "1093bdba1a302603201acaf9b5fc48f6b81153c986d1b30012689d39e0d3c49c",
+  "physical_device": {
+    "serial": "R58N10MN0SM",
+    "model": "Samsung Galaxy A51 SM-A515F",
+    "android": "13",
+    "installed": true,
+    "ui_check_count": 22,
+    "ui_checks": {
+      "chat_replaces_more": true,
+      "settings_in_header": true,
+      "composer_above_keyboard": true,
+      "draft_does_not_write": true,
+      "calendar_category_review": true,
+      "assistant_create_commits_once": true,
+      "讀書會_all_conflict_options": true,
+      "second_event_hidden": true,
+      "運動_all_conflict_options": true,
+      "chain_keeps_first_and_third": true,
+      "聚餐_all_conflict_options": true,
+      "four_events_no_loss": true,
+      "query_shows_hidden_events": true,
+      "delete_confirmation_no_mutation": true,
+      "delete_confirmed": true,
+      "delete_undo": true,
+      "type_switch_preserves_title": true,
+      "type_switch_preserves_weekdays": true,
+      "weekly_three_occurrences": true,
+      "weekly_series_link": true,
+      "calendar_april": true,
+      "calendar_priority_marker": true
+    },
+    "data_preservation": {
+      "original_tasks_preserved": true,
+      "original_task_count": 8,
+      "final_task_count": 8,
+      "remaining_test_tasks": 0
+    }
+  },
+  "formal_app_updated": false
+}

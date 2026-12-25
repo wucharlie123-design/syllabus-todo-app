@@ -1,0 +1,14 @@
+{
+  "package": "com.group7.eventtodo.qa",
+  "foreground": "VectorDrawable",
+  "launcher": "AdaptiveIconDrawable",
+  "planner_data_changed": false,
+  "rendered_sizes": [
+    48,
+    320,
+    768
+  ],
+  "all_planner_tables_unchanged": true,
+  "task_count": 8,
+  "device": "Samsung Galaxy A51 Android 13"
+}

@@ -1,0 +1,96 @@
+{
+  "reference_date": "2026-12-17",
+  "annotation": "Manually transcribed from source images before running app OCR. Single event per poster; registration deadlines excluded. Small convenience sample, not population accuracy.",
+  "samples": [
+    {
+      "id": "ntue-ai",
+      "split": "development",
+      "image_sha256": "1fc8afeac56b5875b56841eaec5727210c48401f76bbbffe7afffc6145e818a1",
+      "events": [
+        {
+          "title": "人工智慧時代的科技道德德性與神的圖像",
+          "date": "2026-10-29",
+          "start_time": "15:30",
+          "end_time": "17:20",
+          "location": "國立臺北教育大學明德樓C624"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "ncyu-ethics",
+      "split": "development",
+      "image_sha256": "0dd41fe91748af48ddc827df0276198e35b959847fbdad8908168e534931ac9f",
+      "events": [
+        {
+          "title": "生成式AI之合法應用及學術倫理標示",
+          "date": "2026-10-22",
+          "start_time": "10:00",
+          "end_time": "12:00",
+          "location": "Teams線上會議"
+        }
+      ],
+      "notes": "ROC115=2026; printed Wednesday conflicts with actual Thursday. Preserve explicit date and warn."
+    },
+    {
+      "id": "yuntech-workshop",
+      "split": "development",
+      "image_sha256": "82555bbb05340b13bafdc4072e808de5d51cdf6e63b575a7b2065aa129887720",
+      "events": [
+        {
+          "title": "教學實踐撰稿與成效評量攻略",
+          "date": "2026-09-15",
+          "start_time": "10:00",
+          "end_time": "12:10",
+          "location": "行政大樓第二會議室"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "ncyu-translation",
+      "split": "holdout",
+      "image_sha256": "344e335b665df6be9a229b1b8025ec89d084d687ca5f0a18665106fb1bb77a27",
+      "events": [
+        {
+          "title": "AI時代的翻譯倫理與知識責任",
+          "date": "2026-11-20",
+          "start_time": "14:10",
+          "end_time": "16:00",
+          "location": "Google Meet線上視訊"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "nknu-emi",
+      "split": "holdout",
+      "image_sha256": "a5628c2121b559c6374aaa5afaefd55b96ba7e18ed80fc87d97c85c427aa9e8b",
+      "events": [
+        {
+          "title": "一步一步地啟動您的EMI課程：別擔心！就讓它開始吧！",
+          "date": "2026-12-24",
+          "start_time": "15:00",
+          "end_time": "",
+          "location": "P117"
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "taichung-poster",
+      "split": "holdout",
+      "image_sha256": "0a389d70e8f6f3f881446bd0a994c33bfc73f41753c894f415ea2b3409b1cbfd",
+      "events": [
+        {
+          "title": "海報設計視覺解析",
+          "date": "2026-09-21",
+          "start_time": "09:00",
+          "end_time": "12:00",
+          "location": "國立臺灣藝術教育館第三會議室"
+        }
+      ],
+      "notes": ""
+    }
+  ]
+}

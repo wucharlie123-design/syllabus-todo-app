@@ -1,0 +1,299 @@
+[
+  {
+    "image": "dev-art.png",
+    "attempts": [
+      {
+        "original": "水彩工作坊",
+        "text": "水彩工作坊",
+        "height": 48,
+        "confidence": 94,
+        "psm": 7,
+        "ms": 27
+      },
+      {
+        "original": "水彩工作坊",
+        "text": "水彩工作坊",
+        "height": 48,
+        "confidence": 78,
+        "psm": 13,
+        "ms": 31
+      },
+      {
+        "original": "水彩工作坊",
+        "text": "水彩工作坊",
+        "height": 80,
+        "confidence": 92,
+        "psm": 7,
+        "ms": 26
+      },
+      {
+        "original": "水彩工作坊",
+        "text": "水彩工作坊",
+        "height": 80,
+        "confidence": 83,
+        "psm": 13,
+        "ms": 38
+      }
+    ],
+    "ms": 524
+  },
+  {
+    "image": "dev-city.png",
+    "attempts": [
+      {
+        "original": "城市榻影講座",
+        "text": "城市攝影講座",
+        "height": 48,
+        "confidence": 96,
+        "psm": 7,
+        "ms": 27
+      },
+      {
+        "original": "城市榻影講座",
+        "text": "城市攝影講座",
+        "height": 48,
+        "confidence": 73,
+        "psm": 13,
+        "ms": 36
+      },
+      {
+        "original": "城市榻影講座",
+        "text": "城市攝影講座",
+        "height": 80,
+        "confidence": 95,
+        "psm": 7,
+        "ms": 31
+      },
+      {
+        "original": "城市榻影講座",
+        "text": "城市攝影講座",
+        "height": 80,
+        "confidence": 94,
+        "psm": 13,
+        "ms": 28
+      },
+      {
+        "original": "活動資訊辨識测試",
+        "text": "活動資訊辨識測試",
+        "height": 48,
+        "confidence": 95,
+        "psm": 7,
+        "ms": 35
+      },
+      {
+        "original": "活動資訊辨識测試",
+        "text": "活動資訊辨識測試",
+        "height": 48,
+        "confidence": 62,
+        "psm": 13,
+        "ms": 48
+      },
+      {
+        "original": "活動資訊辨識测試",
+        "text": "活動資訊辨識測試",
+        "height": 80,
+        "confidence": 94,
+        "psm": 7,
+        "ms": 43
+      },
+      {
+        "original": "活動資訊辨識测試",
+        "text": "活動資訊辨識測試.",
+        "height": 80,
+        "confidence": 80,
+        "psm": 13,
+        "ms": 61
+      }
+    ],
+    "ms": 718
+  },
+  {
+    "image": "dev-english.png",
+    "attempts": [],
+    "ms": 302
+  },
+  {
+    "image": "dev-music.png",
+    "attempts": [
+      {
+        "original": "社區音樂會",
+        "text": "社區音樂會",
+        "height": 48,
+        "confidence": 96,
+        "psm": 7,
+        "ms": 22
+      },
+      {
+        "original": "社區音樂會",
+        "text": "社區音樂會",
+        "height": 48,
+        "confidence": 75,
+        "psm": 13,
+        "ms": 31
+      },
+      {
+        "original": "社區音樂會",
+        "text": "社區音樂會",
+        "height": 80,
+        "confidence": 95,
+        "psm": 7,
+        "ms": 30
+      },
+      {
+        "original": "社區音樂會",
+        "text": "社區音樂會",
+        "height": 80,
+        "confidence": 90,
+        "psm": 13,
+        "ms": 39
+      }
+    ],
+    "ms": 463
+  },
+  {
+    "image": "mobile-test-poster.png",
+    "attempts": [
+      {
+        "original": "社區證書分亨會",
+        "text": "社區讀書分享會",
+        "height": 48,
+        "confidence": 94,
+        "psm": 7,
+        "ms": 30
+      },
+      {
+        "original": "社區證書分亨會",
+        "text": "社區讀書分享會",
+        "height": 48,
+        "confidence": 77,
+        "psm": 13,
+        "ms": 42
+      },
+      {
+        "original": "社區證書分亨會",
+        "text": "社區讀書分享會",
+        "height": 80,
+        "confidence": 94,
+        "psm": 7,
+        "ms": 31
+      },
+      {
+        "original": "社區證書分亨會",
+        "text": "社區讀書分享會",
+        "height": 80,
+        "confidence": 93,
+        "psm": 13,
+        "ms": 32
+      },
+      {
+        "original": "歡迎一起閱讀與交流",
+        "text": "歡迎一起閱讀與交流",
+        "height": 48,
+        "confidence": 95,
+        "psm": 7,
+        "ms": 40
+      },
+      {
+        "original": "歡迎一起閱讀與交流",
+        "text": "歡迎一起閱讀與交流",
+        "height": 48,
+        "confidence": 88,
+        "psm": 13,
+        "ms": 56
+      },
+      {
+        "original": "歡迎一起閱讀與交流",
+        "text": "歡迎一起閱讀與交流",
+        "height": 80,
+        "confidence": 95,
+        "psm": 7,
+        "ms": 48
+      },
+      {
+        "original": "歡迎一起閱讀與交流",
+        "text": "歡迎一起閱讀與交流",
+        "height": 80,
+        "confidence": 94,
+        "psm": 13,
+        "ms": 41
+      }
+    ],
+    "ms": 805
+  },
+  {
+    "image": "test-book.png",
+    "attempts": [
+      {
+        "original": "週末讀書會",
+        "text": "週末讀書會",
+        "height": 48,
+        "confidence": 95,
+        "psm": 7,
+        "ms": 23
+      },
+      {
+        "original": "週末讀書會",
+        "text": "週末讀書會",
+        "height": 48,
+        "confidence": 83,
+        "psm": 13,
+        "ms": 31
+      },
+      {
+        "original": "週末讀書會",
+        "text": "週末讀書會",
+        "height": 80,
+        "confidence": 94,
+        "psm": 7,
+        "ms": 26
+      },
+      {
+        "original": "週末讀書會",
+        "text": "週末讀書會",
+        "height": 80,
+        "confidence": 91,
+        "psm": 13,
+        "ms": 37
+      }
+    ],
+    "ms": 460
+  },
+  {
+    "image": "test-environment.png",
+    "attempts": [
+      {
+        "original": "環境保護工作坊",
+        "text": "環境保護工作坊",
+        "height": 48,
+        "confidence": 95,
+        "psm": 7,
+        "ms": 55
+      },
+      {
+        "original": "環境保護工作坊",
+        "text": "環境保護工作坊",
+        "height": 48,
+        "confidence": 61,
+        "psm": 13,
+        "ms": 59
+      },
+      {
+        "original": "環境保護工作坊",
+        "text": "環境保護工作坊",
+        "height": 80,
+        "confidence": 95,
+        "psm": 7,
+        "ms": 63
+      },
+      {
+        "original": "環境保護工作坊",
+        "text": "了環境保護工作坊|",
+        "height": 80,
+        "confidence": 78,
+        "psm": 13,
+        "ms": 74
+      }
+    ],
+    "ms": 596
+  }
+]
