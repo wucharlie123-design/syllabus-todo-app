@@ -101,7 +101,7 @@ class MainActivity : Activity() {
         brand.addView(label("SnaPlan",26,true))
         brand.addView(label("把活動圖片，整理成你的行程",12).apply { setTextColor(muted) })
         heading.addView(brand,LinearLayout.LayoutParams(0,-2,1f))
-        heading.addView(quiet(button("⚙") { if(!busy && !editorOpen)homeMenu() }).apply { contentDescription="工具與設定";textSize=24f },LinearLayout.LayoutParams(dp(52),dp(48)))
+        heading.addView(quiet(NavigationIcon(this,"settings","工具與設定").apply { setOnClickListener { if(!busy && !editorOpen)homeMenu() } }),LinearLayout.LayoutParams(dp(52),dp(48)))
         container.addView(heading)
         permissions=label("",12).apply { gravity=Gravity.END;setOnClickListener { permissionSettings() };setPadding(0,dp(4),0,dp(4)) }
         container.addView(permissions)
@@ -132,21 +132,20 @@ class MainActivity : Activity() {
         val divider=View(this).apply { setBackgroundColor(border) }
         container.addView(divider,LinearLayout.LayoutParams(-1,dp(1)))
         val navigation=row().apply { isBaselineAligned=false;setBackgroundColor(Color.WHITE);setPadding(0,dp(4),0,0);elevation=dp(6).toFloat() }
-        listOf("✓","▦","↻","＋","").forEachIndexed { index,caption ->
-            val item=quiet(button(caption) {
-                if(!busy && !editorOpen)when(index) {
-                    0 -> selectBottomPage(0)
-                    1 -> { selectBottomPage(1);showCalendar() }
-                    2 -> { selectBottomPage(2);showWeekly() }
-                    3 -> showAddMenu()
-                    4 -> { selectBottomPage(4);if(assistantPage.childCount==0)assistantPage.addView(planner.assistantView()) }
+        val navKinds=listOf("tasks","calendar","repeat","add","chat")
+        val navLabels=listOf("待辦","日曆","每週","新增","對話")
+        navKinds.forEachIndexed { index,kind ->
+            val item=quiet(NavigationIcon(this,kind,navLabels[index]).apply {
+                setOnClickListener {
+                    if(!busy && !editorOpen)when(index) {
+                        0 -> selectBottomPage(0)
+                        1 -> { selectBottomPage(1);showCalendar() }
+                        2 -> { selectBottomPage(2);showWeekly() }
+                        3 -> showAddMenu()
+                        4 -> { selectBottomPage(4);if(assistantPage.childCount==0)assistantPage.addView(planner.assistantView()) }
+                    }
                 }
-            }).apply { textSize=26f;contentDescription=listOf("待辦","日曆","每週","新增","對話")[index];tooltipText=contentDescription
-                if(index==4) {
-                    val icon=getDrawable(R.drawable.ic_chat)?.mutate();icon?.setTint(muted);icon?.setBounds(0,0,dp(27),dp(27))
-                    setCompoundDrawables(icon,null,null,null)
-                }
-            }
+            })
             navigation.addView(item,LinearLayout.LayoutParams(0,dp(62),1f));bottomButtons.add(item);actionButtons.add(item)
         }
         container.addView(navigation)
@@ -173,8 +172,8 @@ class MainActivity : Activity() {
             val selected=index==page
             item.isSelected=selected
             item.setTextColor(if(selected)blue else muted)
-            if(index==4)item.compoundDrawables[0]?.setTint(if(selected)Color.rgb(255,98,82) else muted)
-            item.background=surface(if(selected)Color.rgb(255,232,225) else Color.WHITE,Color.WHITE,10)
+            (item as? NavigationIcon)?.tint(if(selected)Color.rgb(255,98,82) else Color.rgb(16,43,82))
+            item.background=android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x18FF6252),surface(Color.WHITE,Color.WHITE,10),null)
         }
     }
 
@@ -349,7 +348,7 @@ class MainActivity : Activity() {
     private fun dp(value: Int) = (value * resources.displayMetrics.density).roundToInt()
     private fun row() = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
     private fun label(text: String, size: Int = 16, bold: Boolean = false) = TextView(this).apply {
-        this.text = text; textSize = size.toFloat(); setTextColor(blue)
+        this.text = text; textSize = size.toFloat(); setTextColor(blue);UiSymbol.decorate(this,text,blue)
         if (bold) setTypeface(null, android.graphics.Typeface.BOLD)
     }
     private fun surface(fill:Int,stroke:Int=fill,radius:Int=12)=android.graphics.drawable.GradientDrawable().apply {
@@ -360,9 +359,9 @@ class MainActivity : Activity() {
         backgroundTintList=null
         gravity=Gravity.CENTER;setPadding(dp(8),0,dp(8),0);setTextColor(blue)
         background=android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x223B4D91),surface(Color.WHITE,border),null)
-        stateListAnimator=null;setOnClickListener { action() }
+        stateListAnimator=null;UiSymbol.decorate(this,text,blue);setOnClickListener { action() }
     }
-    private fun primary(button:Button)=button.apply { setTextColor(Color.WHITE);val coral=Color.rgb(255,98,82);background=surface(coral,coral) }
+    private fun primary(button:Button)=button.apply { setTextColor(Color.WHITE);compoundDrawables.filterNotNull().forEach { it.setTint(Color.WHITE) };val coral=Color.rgb(255,98,82);background=surface(coral,coral) }
     private fun quiet(button:Button)=button.apply { background=android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x183B4D91),surface(Color.TRANSPARENT,Color.TRANSPARENT),null) }
     private fun toast(text: String) { Toast.makeText(this, text, Toast.LENGTH_LONG).show() }
     private fun error(title: String, exception: Exception) {
@@ -431,9 +430,9 @@ class MainActivity : Activity() {
                 detail.setOnClickListener { showTaskDetails(task) }
                 headline.addView(detail,LinearLayout.LayoutParams(0,-2,1f));card.addView(headline)
                 val actions=row().apply { setPadding(dp(32),dp(6),0,0) }
-                val edit=quiet(button("編輯") { if(!busy && !editorOpen)showEditor(task,task.getInt("id")) }).apply { contentDescription="編輯$title" }
-                val remind=quiet(button(if(task.isNull("next_reminder"))"設定提醒" else "調整提醒") { setReminder(task) }).apply { isEnabled=!complete;contentDescription="設定${title}的提醒";if(complete)alpha=0.4f }
-                val delete=quiet(button("刪除") { confirmDelete(task) }).apply { setTextColor(danger);contentDescription="刪除$title" }
+                val edit=quiet(button("✎ 編輯") { if(!busy && !editorOpen)showEditor(task,task.getInt("id")) }).apply { contentDescription="編輯$title" }
+                val remind=quiet(button(if(task.isNull("next_reminder"))"♧ 設定提醒" else "♧ 調整提醒") { setReminder(task) }).apply { isEnabled=!complete;contentDescription="設定${title}的提醒";if(complete)alpha=0.4f }
+                val delete=quiet(button("刪除") { confirmDelete(task) }).apply { setTextColor(danger);compoundDrawables.filterNotNull().forEach { it.setTint(danger) };contentDescription="刪除$title" }
                 listOf(edit,remind,delete).forEach { actions.addView(it,LinearLayout.LayoutParams(0,dp(44),1f)) }
                 card.addView(actions)
                 tasksLayout.addView(card,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(10) })
@@ -546,7 +545,7 @@ class MainActivity : Activity() {
                             val done=task.getInt("completed")==1
                             val time=fieldValue(task,"start_time")
                             val conflictCount=task.optJSONArray("conflicts")?.length() ?: 0
-                            val title=(if(task.optBoolean("is_priority"))"★ " else "")+task.getString("title")+(if(conflictCount>0)"\n⚠ 另有${conflictCount}項撞期" else "")
+                            val title=(if(task.optBoolean("is_priority"))"優先 · " else "")+task.getString("title")+(if(conflictCount>0)"\n另有${conflictCount}項撞期" else "")
                             var colorIndex=Math.floorMod(task.getInt("id"),palette.size)
                             repeat(palette.size) { if(colorIndex in usedColors)colorIndex=(colorIndex+1)%palette.size }
                             usedColors.add(colorIndex)

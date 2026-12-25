@@ -38,13 +38,13 @@ class PlannerUi(
     private fun row()=LinearLayout(activity).apply { orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL }
     private fun bg(color:Int,stroke:Int=color)=GradientDrawable().apply { setColor(color);cornerRadius=dp(14).toFloat();setStroke(dp(1),stroke) }
     private fun text(value:String,size:Int=16,bold:Boolean=false)=TextView(activity).apply {
-        text=value;textSize=size.toFloat();setTextColor(ink);setPadding(dp(2),dp(7),dp(2),dp(7))
+        text=value;textSize=size.toFloat();setTextColor(ink);UiSymbol.decorate(this,value,ink);setPadding(dp(2),dp(7),dp(2),dp(7))
         if(bold)setTypeface(null,Typeface.BOLD)
     }
     private fun button(value:String,primary:Boolean=false,action:()->Unit)=Button(activity).apply {
         text=value;isAllCaps=false;textSize=15f;minimumHeight=dp(48);minHeight=dp(48)
         setTextColor(if(primary)Color.WHITE else ink);background=bg(if(primary)accent else Color.WHITE,if(primary)accent else line)
-        setPadding(dp(10),dp(4),dp(10),dp(4));setOnClickListener { action() }
+        setPadding(dp(10),dp(4),dp(10),dp(4));stateListAnimator=null;UiSymbol.decorate(this,value,if(primary)Color.WHITE else ink);setOnClickListener { action() }
     }
     private fun LinearLayout.add(v:View,height:Int=-2) { addView(v,LinearLayout.LayoutParams(-1,if(height<0)height else dp(height)).apply { bottomMargin=dp(8) }) }
     private fun value(o:JSONObject,key:String)=if(o.isNull(key))"" else o.optString(key,"")
@@ -317,7 +317,10 @@ class PlannerUi(
         val task=runCatching { loadTask(seed.getInt("id")) }.getOrElse { toast("活動已不存在");return }
         val form=box();val id=task.getInt("id");var dialog:AlertDialog?=null
         form.add(text((if(task.optBoolean("is_priority"))"★ " else "")+task.getString("title"),22,true))
-        form.add(text("▦ ${task.getString("event_date")}\n◷ ${value(task,"start_time")}–${value(task,"end_time")}\n⌖ ${value(task,"location").ifEmpty { "地點未提供" }}\n分類：${task.optString("category","個人活動")}"))
+        form.add(text("▦ ${task.getString("event_date")}"))
+        form.add(text("◷ "+listOf(value(task,"start_time"),value(task,"end_time")).filter { it.isNotBlank() }.joinToString("–").ifEmpty { "未提供時間" }))
+        form.add(text("⌖ ${value(task,"location").ifEmpty { "地點未提供" }}"))
+        form.add(text("分類：${task.optString("category","個人活動")}",14))
         if(task.optJSONObject("recurrence")!=null)form.add(text("↻ "+summary(normalize(task)),14,true))
         val conflicts=task.optJSONArray("conflicts") ?: JSONArray()
         if(conflicts.length()>0) {

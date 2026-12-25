@@ -50,8 +50,9 @@ class PlannerDeviceProbe:Instrumentation() {
         sendPointerSync(MotionEvent.obtain(at,at+50,MotionEvent.ACTION_UP,x,y,0))
         waitForIdleSync();SystemClock.sleep(180)
     }
+    private fun cleanIconLabel(label:String)=label.trimStart('✓','▦','✎','♧','★',' ')
     private fun click(label:String) {
-        tap(waitView(label) { it is TextView && it !is EditText && it.text.toString()==label })
+        tap(waitView(label) { it is TextView && it !is EditText && it.text.toString()==cleanIconLabel(label) })
     }
     private fun desc(description:String) {
         tap(waitView(description) { it.contentDescription?.toString()==description })
@@ -79,10 +80,10 @@ class PlannerDeviceProbe:Instrumentation() {
     private fun create(name:String,from:String,to:String,priority:String?=null,expectedOptions:Int=0) {
         send("新增2027/04/23 $from–$to $prefix$name 在測試地點")
         click("編輯草稿／確認加入")
-        waitView("review") { it is Button && it.text.toString()=="✓ 確認加入" }
+        waitView("review") { it is Button && it.text.toString()=="確認加入" }
         if(name=="分享會") {
             shot("review-single")
-            tap(waitView("category") { it is Button && it.text.toString().startsWith("▦ 加入行事曆：") });click("工作")
+            tap(waitView("category") { it is Button && it.text.toString().startsWith("加入行事曆：") });click("工作")
             record("calendar_category_review",contains("加入行事曆：工作"))
         }
         click("✓ 確認加入")
@@ -112,6 +113,9 @@ class PlannerDeviceProbe:Instrumentation() {
             desc("對話")
             record("chat_replaces_more",find { it.contentDescription?.toString()=="更多" }==null)
             record("settings_in_header",find { it.contentDescription?.toString()=="工具與設定" }!=null)
+            var navCount=0
+            runOnMainSync { navCount=allViews().filterIsInstance<NavigationIcon>().count { it.contentDescription?.toString() in listOf("待辦","日曆","每週","新增","對話") && it.text.isEmpty() } }
+            record("five_vector_navigation_icons_without_text",navCount==5)
             shot("chat-empty")
             tap(waitView("composer") { it is EditText && it.contentDescription?.toString()=="行程助手輸入" })
             SystemClock.sleep(500)
@@ -152,7 +156,7 @@ class PlannerDeviceProbe:Instrumentation() {
             record("weekly_series_link",weekly.map { it.getString("series_id") }.distinct().size==1)
             desc("日曆");repeat(4) { desc("下一個月") }
             record("calendar_april",contains("2027年4月"))
-            record("calendar_priority_marker",contains("★"))
+            record("calendar_priority_marker",contains("優先 ·"))
             shot("calendar")
             // Reopen database through a new process is tested by host after run.
             File(output,"result.json").writeText(JSONObject().put("checks",checks).put("passed",true).put("qa_task_ids",JSONArray(rows().map { it.getInt("id") })).toString(2))

@@ -11,8 +11,8 @@ android {
         minSdk = 28
         targetSdk = 35
         testInstrumentationRunner = if (providers.gradleProperty("iconUiTest").isPresent) "com.group7.eventtodo.IconDeviceProbe" else if (providers.gradleProperty("plannerUiTest").isPresent) "com.group7.eventtodo.PlannerDeviceProbe" else "com.group7.eventtodo.QualityProbe"
-        versionCode = 17
-        versionName = "0.8.2-vector-icon"
+        versionCode = 18
+        versionName = "0.8.3-inner-icons"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
     if (providers.gradleProperty("qaApp").isPresent) {
