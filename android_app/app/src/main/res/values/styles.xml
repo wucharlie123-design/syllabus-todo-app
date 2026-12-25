@@ -1,11 +1,26 @@
 <resources>
     <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
-        <item name="android:colorAccent">#3B4D91</item>
+        <item name="android:colorAccent">#FF6252</item>
+        <item name="android:colorControlHighlight">#22FF6252</item>
+        <item name="android:textColorPrimary">#102B52</item>
+        <item name="android:textColorSecondary">#666F83</item>
+        <item name="android:alertDialogTheme">@style/SnaPlanDialog</item>
+        <item name="android:datePickerDialogTheme">@style/SnaPlanDialog</item>
+        <item name="android:timePickerDialogTheme">@style/SnaPlanDialog</item>
         <item name="android:navigationBarColor">#F5F0E6</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
         <item name="android:statusBarColor">#F5F0E6</item>
         <item name="android:windowSoftInputMode">adjustResize</item>
+    </style>
+    <style name="SnaPlanDialog" parent="android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">#FF6252</item>
+        <item name="android:colorControlHighlight">#22FF6252</item>
+        <item name="android:colorBackground">#FFF6E8</item>
+        <item name="android:textColorPrimary">#102B52</item>
+        <item name="android:textColorSecondary">#666F83</item>
+        <item name="android:windowBackground">@drawable/dialog_surface</item>
+        <item name="android:windowAnimationStyle">@null</item>
     </style>
 </resources>

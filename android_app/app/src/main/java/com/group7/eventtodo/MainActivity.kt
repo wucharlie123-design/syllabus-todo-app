@@ -71,7 +71,10 @@ class MainActivity : Activity() {
     private var pendingReminder: Triple<Int, Long, String>? = null
     private val blue = Color.rgb(16, 43, 82)
     private lateinit var calendarPage: ScrollView
-    private lateinit var weeklyPage: ScrollView
+    private lateinit var weeklyPage: LinearLayout
+    private var activePage=-1
+    private var calendarDirty=true
+    private var weeklyDirty=true
     private lateinit var assistantPage: android.widget.FrameLayout
     private var weeklyRefresh:(()->Unit)?=null
     private var weekStart=LocalDate.now().with(DayOfWeek.MONDAY)
@@ -114,7 +117,7 @@ class MainActivity : Activity() {
         container.addView(followup)
         val filters=row().apply { setPadding(0,dp(4),0,dp(10)) }
         listOf("全部","待辦","已完成").forEachIndexed { index,title ->
-            val item=button(title) { filter=index;updateFilters();refreshTasks(true) }
+            val item=button(title) { if(filter!=index) { filter=index;updateFilters();refreshTasks(true) } }.apply { background=UiTheme.choice(this@MainActivity,fill=blue) }
             filters.addView(item,LinearLayout.LayoutParams(0,dp(42),1f).apply { if(index<2)marginEnd=dp(6) })
             filterButtons.add(item)
         }
@@ -125,19 +128,19 @@ class MainActivity : Activity() {
         container.addView(taskScroll,LinearLayout.LayoutParams(-1,0,1f))
         calendarPage=ScrollView(this).apply { visibility=View.GONE;isFillViewport=true }
         container.addView(calendarPage,LinearLayout.LayoutParams(-1,0,1f))
-        weeklyPage=ScrollView(this).apply { visibility=View.GONE;isFillViewport=true }
+        weeklyPage=LinearLayout(this).apply { visibility=View.GONE;orientation=LinearLayout.VERTICAL }
         container.addView(weeklyPage,LinearLayout.LayoutParams(-1,0,1f))
         assistantPage=android.widget.FrameLayout(this).apply { visibility=View.GONE }
         container.addView(assistantPage,LinearLayout.LayoutParams(-1,0,1f))
         val divider=View(this).apply { setBackgroundColor(border) }
         container.addView(divider,LinearLayout.LayoutParams(-1,dp(1)))
-        val navigation=row().apply { isBaselineAligned=false;setBackgroundColor(Color.WHITE);setPadding(0,dp(4),0,0);elevation=dp(6).toFloat() }
+        val navigation=row().apply { isBaselineAligned=false;setBackgroundColor(Color.WHITE);setPadding(0,dp(2),0,0);elevation=0f }
         val navKinds=listOf("tasks","calendar","repeat","add","chat")
         val navLabels=listOf("待辦","日曆","每週","新增","對話")
         navKinds.forEachIndexed { index,kind ->
             val item=quiet(NavigationIcon(this,kind,navLabels[index]).apply {
                 setOnClickListener {
-                    if(!busy && !editorOpen)when(index) {
+                    if(!busy && !editorOpen && (index==3 || index!=activePage))when(index) {
                         0 -> selectBottomPage(0)
                         1 -> { selectBottomPage(1);showCalendar() }
                         2 -> { selectBottomPage(2);showWeekly() }
@@ -161,35 +164,36 @@ class MainActivity : Activity() {
     }
 
     private fun selectBottomPage(page:Int) {
+        activePage=page
         taskScroll.visibility=if(page==0)View.VISIBLE else View.GONE
         listFilters.visibility=if(page==0)View.VISIBLE else View.GONE
         calendarPage.visibility=if(page==1)View.VISIBLE else View.GONE
         weeklyPage.visibility=if(page==2)View.VISIBLE else View.GONE
         assistantPage.visibility=if(page==4)View.VISIBLE else View.GONE
-        permissions.visibility=if(page==4)View.GONE else View.VISIBLE
-        status.visibility=if(page==4)View.GONE else View.VISIBLE
+        permissions.visibility=if(page in listOf(1,2,4))View.GONE else View.VISIBLE
+        status.visibility=if(page in listOf(1,2,4))View.GONE else View.VISIBLE
+        followup.visibility=if(page==0 && followupIds.isNotEmpty())View.VISIBLE else View.GONE
         bottomButtons.forEachIndexed { index,item ->
             val selected=index==page
             item.isSelected=selected
             item.setTextColor(if(selected)blue else muted)
             (item as? NavigationIcon)?.tint(if(selected)Color.rgb(255,98,82) else Color.rgb(16,43,82))
-            item.background=android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x18FF6252),surface(Color.WHITE,Color.WHITE,10),null)
+            // Preserve the existing ripple through selection changes; do not restart its animation.
         }
     }
 
     private fun showAddMenu() {
-        AlertDialog.Builder(this).setTitle("新增待辦")
-            .setItems(arrayOf("匯入圖片","拍照辨識","手動新增")) { _,which ->
-                when(which) { 0->pickImage();1->takePhoto();2->manualTask() }
-            }.setNegativeButton("取消",null).show()
+        planner.menu("新增待辦","從圖片辨識活動，或自行填寫。",listOf(
+            "匯入圖片" to { pickImage() },"拍照辨識" to { takePhoto() },"手動新增" to { manualTask() }
+        ))
     }
 
     private fun homeMenu() {
         if(busy || editorOpen)return
-        AlertDialog.Builder(this).setTitle("工具與設定")
-            .setItems(arrayOf("貼上活動文字","查看／修正辨識文字","提醒設定","雲端 AI 設定（自備金鑰）")) { _,which ->
-                when(which) { 0->pasteText();1->reviewOcrText();2->permissionSettings();3->cloudSettings() }
-            }.setNegativeButton("關閉",null).show()
+        planner.menu("工具與設定","辨識來源、提醒與選用的雲端功能。",listOf(
+            "貼上活動文字" to { pasteText() },"查看／修正辨識文字" to { reviewOcrText() },
+            "提醒設定" to { permissionSettings() },"雲端 AI 設定（自備金鑰）" to { cloudSettings() }
+        ))
     }
 
     private fun cloudSettings() {
@@ -269,7 +273,6 @@ class MainActivity : Activity() {
     private fun updateFilters() {
         filterButtons.forEachIndexed { index,button ->
             button.setTextColor(if(index==filter)Color.WHITE else blue)
-            button.background=surface(if(index==filter)blue else Color.WHITE,if(index==filter)blue else border,12)
             button.isSelected=index==filter
         }
     }
@@ -346,23 +349,17 @@ class MainActivity : Activity() {
     }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).roundToInt()
-    private fun row() = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+    private fun row() = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL;isBaselineAligned=false;gravity=Gravity.CENTER_VERTICAL }
     private fun label(text: String, size: Int = 16, bold: Boolean = false) = TextView(this).apply {
-        this.text = text; textSize = size.toFloat(); setTextColor(blue);UiSymbol.decorate(this,text,blue)
+        this.text = text;includeFontPadding=false; textSize = size.toFloat(); setTextColor(blue);UiSymbol.decorate(this,text,blue)
         if (bold) setTypeface(null, android.graphics.Typeface.BOLD)
     }
     private fun surface(fill:Int,stroke:Int=fill,radius:Int=12)=android.graphics.drawable.GradientDrawable().apply {
         setColor(fill);cornerRadius=dp(radius).toFloat();setStroke(dp(1),stroke)
     }
-    private fun button(text:String,action:()->Unit)=Button(this).apply {
-        this.text=text;isAllCaps=false;textSize=14f;minWidth=0;minimumWidth=0;minHeight=dp(44);minimumHeight=dp(44)
-        backgroundTintList=null
-        gravity=Gravity.CENTER;setPadding(dp(8),0,dp(8),0);setTextColor(blue)
-        background=android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x223B4D91),surface(Color.WHITE,border),null)
-        stateListAnimator=null;UiSymbol.decorate(this,text,blue);setOnClickListener { action() }
-    }
-    private fun primary(button:Button)=button.apply { setTextColor(Color.WHITE);compoundDrawables.filterNotNull().forEach { it.setTint(Color.WHITE) };val coral=Color.rgb(255,98,82);background=surface(coral,coral) }
-    private fun quiet(button:Button)=button.apply { background=android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x183B4D91),surface(Color.TRANSPARENT,Color.TRANSPARENT),null) }
+    private fun button(text:String,action:()->Unit)=UiTheme.button(this,text,action=action)
+    private fun primary(button:Button)=button.apply { setTextColor(Color.WHITE);compoundDrawables.filterNotNull().forEach { it.setTint(Color.WHITE) };background=UiTheme.press(this@MainActivity,UiTheme.coral) }
+    private fun quiet(button:Button)=button.apply { backgroundTintList=null;stateListAnimator=null;elevation=0f;background=UiTheme.press(this@MainActivity,Color.TRANSPARENT) }
     private fun toast(text: String) { Toast.makeText(this, text, Toast.LENGTH_LONG).show() }
     private fun error(title: String, exception: Exception) {
         if (!isFinishing && !isDestroyed) AlertDialog.Builder(this).setTitle(title).setMessage(exception.message ?: "請稍後再試").setPositiveButton("確定", null).show()
@@ -370,8 +367,9 @@ class MainActivity : Activity() {
     private fun fieldValue(json: JSONObject, name: String) = if (json.isNull(name)) "" else json.optString(name, "")
 
     private fun refreshTasks(resetScroll:Boolean=false) {
-        calendarRefresh?.invoke()
-        weeklyRefresh?.invoke()
+        calendarDirty=true;weeklyDirty=true
+        if(activePage==1) { calendarRefresh?.invoke();calendarDirty=false }
+        if(activePage==2) { weeklyRefresh?.invoke();weeklyDirty=false }
         if(!::tasksLayout.isInitialized)return
         try {
             val oldScroll=if(::taskScroll.isInitialized && !resetScroll)taskScroll.scrollY else 0
@@ -410,7 +408,7 @@ class MainActivity : Activity() {
                     } catch(error:Exception) { error("無法更新活動",error) }
                 }
                 headline.addView(check,LinearLayout.LayoutParams(dp(40),dp(48)))
-                val detail=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
+                val detail=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(0,dp(8),0,0) }
                 detail.addView(label((if(task.optBoolean("is_priority"))"★ " else "")+title,17,true).apply {
                     maxLines=2;ellipsize=android.text.TextUtils.TruncateAt.END
                     if(complete) { setTextColor(muted);paintFlags=paintFlags or android.graphics.Paint.STRIKE_THRU_TEXT_FLAG }
@@ -429,11 +427,11 @@ class MainActivity : Activity() {
                 detail.addView(label(reminder,12).apply { setTextColor(if(!task.isNull("next_reminder") && !complete)blue else muted);setPadding(0,dp(4),0,0) })
                 detail.setOnClickListener { showTaskDetails(task) }
                 headline.addView(detail,LinearLayout.LayoutParams(0,-2,1f));card.addView(headline)
-                val actions=row().apply { setPadding(dp(32),dp(6),0,0) }
+                val actions=row().apply { setPadding(dp(32),dp(8),0,0) }
                 val edit=quiet(button("✎ 編輯") { if(!busy && !editorOpen)showEditor(task,task.getInt("id")) }).apply { contentDescription="編輯$title" }
                 val remind=quiet(button(if(task.isNull("next_reminder"))"♧ 設定提醒" else "♧ 調整提醒") { setReminder(task) }).apply { isEnabled=!complete;contentDescription="設定${title}的提醒";if(complete)alpha=0.4f }
                 val delete=quiet(button("刪除") { confirmDelete(task) }).apply { setTextColor(danger);compoundDrawables.filterNotNull().forEach { it.setTint(danger) };contentDescription="刪除$title" }
-                listOf(edit,remind,delete).forEach { actions.addView(it,LinearLayout.LayoutParams(0,dp(44),1f)) }
+                listOf(edit,remind,delete).forEach { it.gravity=Gravity.START or Gravity.CENTER_VERTICAL;it.textSize=12f;it.compoundDrawablePadding=dp(4);it.setPadding(dp(4),0,dp(4),0);actions.addView(it,LinearLayout.LayoutParams(0,dp(44),1f)) }
                 card.addView(actions)
                 tasksLayout.addView(card,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(10) })
             }
@@ -502,13 +500,13 @@ class MainActivity : Activity() {
 
     private fun showCalendar() {
         if(busy || editorOpen)return
+        if(calendarPage.childCount>0) { if(calendarDirty)calendarRefresh?.invoke();calendarDirty=false;return }
         var month=YearMonth.from(calendarDate)
-        val form=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(0,dp(6),0,dp(8)) }
+        val form=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(0,dp(6),0,dp(8));tag="month-page" }
         val header=row().apply { gravity=Gravity.CENTER_VERTICAL }
         val monthTitle=label("",20,true)
         val grid=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
         val selectedLabel=label("",14,true).apply { setPadding(dp(4),dp(12),0,dp(8)) }
-        val palette=intArrayOf(Color.rgb(39,92,146),Color.rgb(42,111,80),Color.rgb(121,70,143),Color.rgb(165,91,25),Color.rgb(163,61,68),Color.rgb(44,113,127))
         fun render() {
             monthTitle.text="${month.year}年${month.monthValue}月"
             selectedLabel.text="已選："+friendlyDate(calendarDate.toString())
@@ -530,32 +528,29 @@ class MainActivity : Activity() {
                             orientation=LinearLayout.VERTICAL;minimumHeight=dp(72)
                             setPadding(dp(2),dp(3),dp(2),dp(3));background=surface(Color.WHITE,border,0)
                             importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                            setOnClickListener { calendarDate=date;if(YearMonth.from(date)!=month)month=YearMonth.from(date);render() }
+                            setOnClickListener { if(calendarDate!=date) { calendarDate=date;if(YearMonth.from(date)!=month)month=YearMonth.from(date);render() } }
                         }
                         cell.addView(label(date.dayOfMonth.toString(),12,true).apply {
                             contentDescription=date.toString()+"，點選日期"
-                            setOnClickListener { calendarDate=date;if(YearMonth.from(date)!=month)month=YearMonth.from(date);render() }
+                            setOnClickListener { if(calendarDate!=date) { calendarDate=date;if(YearMonth.from(date)!=month)month=YearMonth.from(date);render() } }
                             gravity=Gravity.CENTER
                             if(date==calendarDate) { setTextColor(Color.WHITE);background=surface(blue,blue,12) }
                             else if(date==LocalDate.now())setTextColor(blue)
                             else if(YearMonth.from(date)!=month)setTextColor(muted)
                         },LinearLayout.LayoutParams(-1,dp(26)))
-                        val usedColors=mutableSetOf<Int>()
                         tasks[date.toString()].orEmpty().filter { it.isNull("hidden_by") }.sortedWith(compareBy<JSONObject> { it.optString("start_time") }.thenBy { it.getInt("id") }).forEach { task ->
                             val done=task.getInt("completed")==1
                             val time=fieldValue(task,"start_time")
                             val conflictCount=task.optJSONArray("conflicts")?.length() ?: 0
                             val title=(if(task.optBoolean("is_priority"))"優先 · " else "")+task.getString("title")+(if(conflictCount>0)"\n另有${conflictCount}項撞期" else "")
-                            var colorIndex=Math.floorMod(task.getInt("id"),palette.size)
-                            repeat(palette.size) { if(colorIndex in usedColors)colorIndex=(colorIndex+1)%palette.size }
-                            usedColors.add(colorIndex)
                             val chip=label((if(done)"✓ " else "")+(if(time.isNotEmpty())time+"\n" else "")+title,11).apply {
                                 isSingleLine=false;maxLines=Int.MAX_VALUE;ellipsize=null
                                 setTextColor(Color.WHITE);setPadding(dp(3),dp(5),dp(3),dp(5));minHeight=dp(30)
-                                val color=if(task.optBoolean("is_priority"))Color.rgb(221,76,59) else palette[colorIndex]
+                                val color=if(task.optBoolean("is_priority"))Color.rgb(221,76,59) else UiTheme.eventColor(task)
+                                setTextColor(if(task.optBoolean("is_priority"))Color.WHITE else blue)
                                 background=surface(color,color,4);alpha=if(done).65f else 1f
                                 contentDescription=date.toString()+" "+time+" "+title+(if(done)"，已完成" else "，待辦")
-                                setOnClickListener { calendarDate=date;render();showTaskDetails(task) }
+                                setOnClickListener { showTaskDetails(task) }
                             }
                             cell.addView(chip,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(3) })
                         }
@@ -571,44 +566,52 @@ class MainActivity : Activity() {
         header.addView(button("›") { month=month.plusMonths(1);render();calendarPage.smoothScrollTo(0,0) }.apply { contentDescription="下一個月" },LinearLayout.LayoutParams(dp(44),dp(48)))
         form.addView(header);form.addView(grid);form.addView(selectedLabel)
         form.addView(button("為所選日期新增待辦") { preview=null;showEditor(JSONObject().put("title","").put("date",calendarDate.toString()).put("source_text","")) },LinearLayout.LayoutParams(-1,dp(48)))
-        calendarPage.removeAllViews();calendarPage.addView(form);calendarRefresh={ render() };render()
+        calendarPage.removeAllViews();calendarPage.addView(form);calendarRefresh={ render() };render();calendarDirty=false
     }
 
     private fun showWeekly() {
         if(busy || editorOpen)return
-        val form=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(0,dp(8),0,dp(8)) }
-        form.addView(label("每週待辦",22,true))
+        if(weeklyPage.childCount>0) { if(weeklyDirty)weeklyRefresh?.invoke();weeklyDirty=false;return }
+        val form=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;tag="week-page";setPadding(0,dp(6),0,0) }
         val controls=row()
-        val period=label("",14,true).apply { gravity=Gravity.CENTER }
-        val days=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
+        val period=label("",17,true)
+        val dayHeader=row().apply { setBackgroundColor(Color.WHITE) }
+        val unknown=button("未指定完整時間") {}.apply { visibility=View.GONE;gravity=Gravity.START or Gravity.CENTER_VERTICAL;setTextColor(muted) }
+        val timeline=FrameLayout(this)
+        val scroll=ScrollView(this).apply { addView(timeline);isFillViewport=false;contentDescription="週課表捲動區" }
+        val hint=label("點活動看詳情；點星期看當天全部行程",11).apply { setTextColor(muted);setPadding(dp(2),dp(6),0,dp(8)) }
         fun render() {
-            period.text=weekStart.toString()+" — "+weekStart.plusDays(6).toString()
-            days.removeAllViews()
+            period.text="${weekStart.monthValue}/${weekStart.dayOfMonth} – ${weekStart.plusDays(6).monthValue}/${weekStart.plusDays(6).dayOfMonth}"
+            dayHeader.removeAllViews();timeline.removeAllViews()
             try {
                 val raw=Core.arrayCall(this,"list_tasks")
-                val tasks=(0 until raw.length()).map { raw.getJSONObject(it) }
-                for(offset in 0L..6L) {
-                    val date=weekStart.plusDays(offset)
-                    days.addView(label(friendlyDate(date.toString()),15,true).apply { setPadding(dp(4),dp(16),0,dp(6)) })
-                    val today=tasks.filter { it.getString("event_date")==date.toString() }
-                    if(today.isEmpty())days.addView(label("沒有待辦",13).apply { setTextColor(muted) })
-                    today.forEach { task ->
-                        days.addView(button((if(task.getInt("completed")==1)"✓ " else "○ ")+task.getString("title")+"\n"+fieldValue(task,"start_time").ifEmpty { "未指定時間" }) {
-                            showTaskDetails(task)
-                        },LinearLayout.LayoutParams(-1,-2))
-                    }
+                val tasks=(0 until raw.length()).map { raw.getJSONObject(it) }.filter { it.getString("event_date") in weekStart.toString()..weekStart.plusDays(6).toString() }
+                dayHeader.addView(label("時間",10).apply { setTextColor(muted);gravity=Gravity.CENTER },LinearLayout.LayoutParams(dp(42),dp(54)))
+                for(i in 0..6) {
+                    val day=weekStart.plusDays(i.toLong());val today=day==LocalDate.now()
+                    dayHeader.addView(button("${"一二三四五六日"[i]}\n${day.dayOfMonth}") {
+                        planner.agenda(friendlyDate(day.toString()),tasks.filter { it.getString("event_date")==day.toString() }) {
+                            preview=null;showEditor(JSONObject().put("title","").put("date",day.toString()))
+                        }
+                    }.apply { contentDescription="查看${day}行程";textSize=12f;setPadding(0,dp(4),0,dp(4));setTextColor(if(today)UiTheme.coral else blue);background=UiTheme.press(this@MainActivity,if(today)Color.rgb(255,235,228) else Color.WHITE,radius=8) },LinearLayout.LayoutParams(0,dp(54),1f))
                 }
-            } catch(failure:Exception) { days.addView(label("無法讀取本週待辦，請重試。",14)) }
+                val timed=tasks.filter { runCatching { LocalTime.parse(it.getString("end_time"))>LocalTime.parse(it.getString("start_time")) }.getOrDefault(false) }
+                val waiting=tasks.filterNot { it in timed }
+                unknown.visibility=if(waiting.isEmpty())View.GONE else View.VISIBLE
+                unknown.text="時間待確認 · ${waiting.size} 項活動  ›"
+                unknown.setOnClickListener { planner.agenda("本週時間待確認",waiting) { newWeeklyTask(weekStart) } }
+                timeline.addView(WeekScheduleView(this,weekStart,timed) { showTaskDetails(it) },FrameLayout.LayoutParams(-1,-2))
+            } catch(error:Exception) { timeline.addView(label("無法讀取週課表，請稍後重試。",14)) }
         }
-        controls.addView(button("‹") { weekStart=weekStart.minusWeeks(1);render() }.apply { contentDescription="上一週" },LinearLayout.LayoutParams(dp(48),dp(48)))
         controls.addView(period,LinearLayout.LayoutParams(0,dp(48),1f))
-        controls.addView(button("›") { weekStart=weekStart.plusWeeks(1);render() }.apply { contentDescription="下一週" },LinearLayout.LayoutParams(dp(48),dp(48)))
-        form.addView(controls)
-        val actions=row()
-        actions.addView(button("回到本週") { weekStart=LocalDate.now().with(DayOfWeek.MONDAY);render() },LinearLayout.LayoutParams(0,dp(48),1f))
-        actions.addView(button("新增每週重複待辦") { newWeeklyTask(if(LocalDate.now() in weekStart..weekStart.plusDays(6))LocalDate.now() else weekStart) },LinearLayout.LayoutParams(0,dp(48),1f))
-        form.addView(actions);form.addView(days)
-        weeklyPage.removeAllViews();weeklyPage.addView(form);weeklyRefresh={ render() };render()
+        controls.addView(button("本週") { weekStart=LocalDate.now().with(DayOfWeek.MONDAY);render();scroll.scrollTo(0,0) }.apply { contentDescription="回到本週" },LinearLayout.LayoutParams(dp(60),dp(44)).apply { marginEnd=dp(4) })
+        controls.addView(quiet(button("‹") { weekStart=weekStart.minusWeeks(1);render();scroll.scrollTo(0,0) }).apply { contentDescription="上一週" },LinearLayout.LayoutParams(dp(44),dp(44)))
+        controls.addView(quiet(button("›") { weekStart=weekStart.plusWeeks(1);render();scroll.scrollTo(0,0) }).apply { contentDescription="下一週" },LinearLayout.LayoutParams(dp(44),dp(44)))
+        form.addView(controls);form.addView(hint);form.addView(dayHeader)
+        form.addView(unknown,LinearLayout.LayoutParams(-1,dp(44)).apply { topMargin=dp(4);bottomMargin=dp(4) })
+        form.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
+        form.addView(primary(button("＋ 新增每週重複待辦") { newWeeklyTask(if(LocalDate.now() in weekStart..weekStart.plusDays(6))LocalDate.now() else weekStart) }),LinearLayout.LayoutParams(-1,dp(48)).apply { topMargin=dp(8);bottomMargin=dp(8) })
+        weeklyPage.addView(form,LinearLayout.LayoutParams(-1,-1));weeklyRefresh={ render() };render();weeklyDirty=false
     }
 
     private fun pickImage() {

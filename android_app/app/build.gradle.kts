@@ -11,8 +11,8 @@ android {
         minSdk = 28
         targetSdk = 35
         testInstrumentationRunner = if (providers.gradleProperty("reviewUiTest").isPresent) "com.group7.eventtodo.ReviewDeviceProbe" else if (providers.gradleProperty("iconUiTest").isPresent) "com.group7.eventtodo.IconDeviceProbe" else if (providers.gradleProperty("plannerUiTest").isPresent) "com.group7.eventtodo.PlannerDeviceProbe" else "com.group7.eventtodo.QualityProbe"
-        versionCode = 20
-        versionName = "0.8.5-guided-create"
+        versionCode = 21
+        versionName = "0.9.0-visual-polish"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
     if (providers.gradleProperty("qaApp").isPresent) {

@@ -38,55 +38,88 @@ class PlannerUi(
     private val chatHistory=mutableListOf<Pair<Boolean,String>>()
     private var latestChat:JSONObject?=null
     private var priorityBatchApplied=false
-    private fun dp(v:Int)=(v*activity.resources.displayMetrics.density).toInt()
+    private fun dp(v:Int)=UiTheme.dp(activity,v)
     private fun box()=LinearLayout(activity).apply { orientation=LinearLayout.VERTICAL;setPadding(dp(16),dp(8),dp(16),dp(12)) }
-    private fun row()=LinearLayout(activity).apply { orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL }
+    private fun row()=LinearLayout(activity).apply { orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;isBaselineAligned=false }
     private fun bg(color:Int,stroke:Int=color)=GradientDrawable().apply { setColor(color);cornerRadius=dp(14).toFloat();setStroke(dp(1),stroke) }
     private fun text(value:String,size:Int=16,bold:Boolean=false)=TextView(activity).apply {
-        text=value;textSize=size.toFloat();setTextColor(ink);UiSymbol.decorate(this,value,ink);setPadding(dp(2),dp(7),dp(2),dp(7))
+        text=value;includeFontPadding=false;textSize=size.toFloat();setTextColor(ink);UiSymbol.decorate(this,value,ink);setPadding(dp(2),dp(7),dp(2),dp(7))
         if(bold)setTypeface(null,Typeface.BOLD)
     }
-    private fun button(value:String,primary:Boolean=false,action:()->Unit)=Button(activity).apply {
-        text=value;isAllCaps=false;textSize=15f;minimumHeight=dp(48);minHeight=dp(48)
-        setTextColor(if(primary)Color.WHITE else ink);background=bg(if(primary)accent else Color.WHITE,if(primary)accent else line)
-        setPadding(dp(10),dp(4),dp(10),dp(4));stateListAnimator=null;UiSymbol.decorate(this,value,if(primary)Color.WHITE else ink);setOnClickListener { action() }
-    }
+    private fun button(value:String,primary:Boolean=false,action:()->Unit)=UiTheme.button(activity,value,primary,action)
     private fun LinearLayout.add(v:View,height:Int=-2) { addView(v,LinearLayout.LayoutParams(-1,if(height<0)height else dp(height)).apply { bottomMargin=dp(8) }) }
     private fun value(o:JSONObject,key:String)=if(o.isNull(key))"" else o.optString(key,"")
     private fun call(method:String,vararg args:Any)=Core.objectCall(activity,"planner_call",method,*args)
     private fun loadTask(id:Int)=JSONObject(Core.call(activity,"planner_call","get_task",id))
     private fun toast(message:String)=Toast.makeText(activity,message,Toast.LENGTH_LONG).show()
     private fun failure(error:Exception)=AlertDialog.Builder(activity).setTitle("請確認資料").setMessage(error.message?.substringAfter("ValueError: ")?.take(240)).setPositiveButton("返回",null).show()
-    private fun sheet(title:String,form:LinearLayout,positive:String?=null,onPositive:(()->Unit)?=null,negative:String="返回",onNegative:(()->Unit)?=null):AlertDialog {
-        val fixed=mutableListOf<View>()
-        val assistant=title=="離線行程助手"
-        if(assistant) {
-            repeat(4) { fixed.add(0,form.getChildAt(form.childCount-1));form.removeViewAt(form.childCount-1) }
-        } else if(title in listOf("確認活動資訊","確認活動變更","修改重複活動","修改單次活動","撞期提醒")) {
+    private fun sheet(title:String,form:LinearLayout,negative:String="返回",onNegative:(()->Unit)?=null):Dialog {
+        val fixed=mutableListOf<Button>()
+        if(title.startsWith("修改") || title=="撞期提醒" || title=="活動詳情") {
             while(form.childCount>0 && form.getChildAt(form.childCount-1) is Button) {
-                fixed.add(0,form.getChildAt(form.childCount-1));form.removeViewAt(form.childCount-1)
+                fixed.add(0,form.getChildAt(form.childCount-1) as Button);form.removeViewAt(form.childCount-1)
+                if(title.startsWith("修改") || title=="撞期提醒")break
+                if(fixed.size==2)break
             }
         }
-        val root=LinearLayout(activity).apply { orientation=LinearLayout.VERTICAL;setBackgroundColor(cream);minimumHeight=(activity.resources.displayMetrics.heightPixels*.68).toInt() }
-        val scroll=ScrollView(activity).apply { addView(form);setBackgroundColor(cream) }
-        root.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
-        if(fixed.isNotEmpty()) {
-            val footer=LinearLayout(activity).apply { orientation=if(assistant)LinearLayout.VERTICAL else LinearLayout.HORIZONTAL;setPadding(dp(12),dp(8),dp(12),dp(8)) }
-            fixed.forEach { v->footer.addView(v,if(assistant)LinearLayout.LayoutParams(-1,-2) else LinearLayout.LayoutParams(0,dp(52),1f).apply { marginEnd=dp(6) }) }
-            root.addView(footer)
-        }
-        val dialog=AlertDialog.Builder(activity).setTitle(title).setView(root).setNegativeButton(negative) { _,_->onNegative?.invoke() }.create()
-        if(positive!=null)dialog.setButton(AlertDialog.BUTTON_POSITIVE,positive) { _,_->onPositive?.invoke() }
-        dialog.show();dialog.window?.setLayout(-1,ViewGroup.LayoutParams.WRAP_CONTENT);dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-        return dialog
+        return if(title=="撞期提醒")bottomPanel(title,form,fixed,{ onNegative?.invoke() })
+            else contentPage(title,"",form,fixed,{ onNegative?.invoke() },"content-page")
     }
+
+    private fun bottomPanel(title:String,form:LinearLayout,actions:List<Button>,back:()->Unit,height:Int=(activity.resources.displayMetrics.heightPixels*.8).toInt()):Dialog {
+        val dialog=Dialog(activity,R.style.AppTheme);dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        val root=LinearLayout(activity).apply {
+            orientation=LinearLayout.VERTICAL
+            background=GradientDrawable().apply { setColor(cream);cornerRadii=floatArrayOf(dp(24).toFloat(),dp(24).toFloat(),dp(24).toFloat(),dp(24).toFloat(),0f,0f,0f,0f) }
+            tag="bottom-panel"
+        }
+        root.addView(View(activity).apply { background=bg(line) },LinearLayout.LayoutParams(dp(36),dp(4)).apply { gravity=Gravity.CENTER_HORIZONTAL;topMargin=dp(10);bottomMargin=dp(8) })
+        val header=row().apply { setPadding(dp(20),0,dp(8),dp(6)) }
+        header.addView(text(title,21,true),LinearLayout.LayoutParams(0,-2,1f))
+        header.addView(NavigationIcon(activity,"close","關閉$title").apply { background=UiTheme.press(activity,Color.TRANSPARENT);setOnClickListener { dialog.dismiss();back() } },LinearLayout.LayoutParams(dp(48),dp(48)))
+        root.addView(header)
+        root.addView(ScrollView(activity).apply { addView(form) },LinearLayout.LayoutParams(-1,0,1f))
+        if(actions.isNotEmpty())root.addView(row().apply {
+            setPadding(dp(20),dp(10),dp(20),dp(12));actions.forEach { addView(it,LinearLayout.LayoutParams(0,dp(52),1f)) }
+        })
+        dialog.setContentView(root);dialog.setCanceledOnTouchOutside(true)
+        dialog.window?.let { w ->
+            WindowCompat.setDecorFitsSystemWindows(w,false);w.setBackgroundDrawableResource(android.R.color.transparent)
+            w.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);w.attributes=w.attributes.apply { dimAmount=.24f };w.setGravity(Gravity.BOTTOM);w.setWindowAnimations(0)
+            w.navigationBarColor=cream;WindowCompat.getInsetsController(w,root).isAppearanceLightNavigationBars=true
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v,insets -> val bars=insets.getInsets(WindowInsetsCompat.Type.systemBars());v.setPadding(bars.left,0,bars.right,bars.bottom);insets }
+        dialog.show();dialog.window?.setLayout(-1,height);ViewCompat.requestApplyInsets(root)
+        dialog.setOnCancelListener { back() };return dialog
+    }
+
+    fun menu(title:String,description:String,items:List<Pair<String,()->Unit>>) {
+        val form=box();form.add(text(description,13).apply { setTextColor(muted) });var dialog:Dialog?=null
+        items.forEach { (caption,action)->form.add(button(caption) { dialog?.dismiss();action() }.apply { gravity=Gravity.START or Gravity.CENTER_VERTICAL;setPadding(dp(16),0,dp(16),0) },52) }
+        form.measure(View.MeasureSpec.makeMeasureSpec(activity.resources.displayMetrics.widthPixels,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED))
+        val navigation=ViewCompat.getRootWindowInsets(activity.window.decorView)?.getInsets(WindowInsetsCompat.Type.systemBars())?.bottom ?: dp(48)
+        val height=minOf((activity.resources.displayMetrics.heightPixels*.85).toInt(),form.measuredHeight+dp(88)+navigation)
+        dialog=bottomPanel(title,form,emptyList(),{},height)
+    }
+
+    fun agenda(title:String,tasks:List<JSONObject>,add:()->Unit) {
+        val form=box();var dialog:Dialog?=null
+        if(tasks.isEmpty())form.add(text("這一天還沒有活動",17,true))
+        tasks.sortedBy { value(it,"start_time") }.forEach { task ->
+            val time=listOf(value(task,"start_time"),value(task,"end_time")).filter { it.isNotBlank() }.joinToString("–").ifBlank { "時間待確認" }
+            form.add(button(task.getString("title")+"\n"+time+" · "+value(task,"location").ifBlank { "地點未提供" }) { dialog?.dismiss();details(task) }.apply { gravity=Gravity.START or Gravity.CENTER_VERTICAL;setPadding(dp(16),dp(12),dp(16),dp(12));background=UiTheme.press(activity,UiTheme.eventColor(task)) })
+        }
+        val create=button("＋ 新增活動",true) { dialog?.dismiss();add() }
+        dialog=contentPage(title,"${tasks.size} 項活動",form,listOf(create),{},"agenda-page")
+    }
+
     /** A full page with its own toolbar and sticky actions, without AlertDialog chrome. */
-    private fun reviewPage(title:String,progress:String,form:LinearLayout,confirm:Button,skip:Button,onBack:()->Unit):Dialog {
+    private fun contentPage(title:String,progress:String,form:LinearLayout,actions:List<Button>,onBack:()->Unit,tag:String,footerHint:String=""):Dialog {
         val dialog=Dialog(activity,R.style.AppTheme)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        val root=LinearLayout(activity).apply { orientation=LinearLayout.VERTICAL;setBackgroundColor(cream);tag="review-page" }
+        val root=LinearLayout(activity).apply { orientation=LinearLayout.VERTICAL;setBackgroundColor(cream);this.tag=tag }
         val header=row().apply { isBaselineAligned=false;setPadding(dp(8),dp(8),dp(20),dp(8)) }
-        val back=NavigationIcon(activity,"back","返回草稿來源").apply {
+        val back=NavigationIcon(activity,"back",if(tag=="review-page")"返回草稿來源" else "返回$title").apply {
             background=bg(cream);setOnClickListener { dialog.dismiss();onBack() }
         }
         header.addView(back,LinearLayout.LayoutParams(dp(48),dp(48)).apply { marginEnd=dp(8) })
@@ -94,29 +127,34 @@ class PlannerUi(
         titles.addView(text(title,22,true).apply { setPadding(0,0,0,0) })
         if(progress.isNotBlank())titles.addView(text(progress,13).apply { setTextColor(muted);setPadding(0,dp(3),0,0) })
         header.addView(titles,LinearLayout.LayoutParams(0,-2,1f));root.addView(header)
-        val scroll=ScrollView(activity).apply { addView(form);isFillViewport=false;overScrollMode=View.OVER_SCROLL_NEVER;contentDescription="活動資訊預覽" }
+        val scroll=ScrollView(activity).apply { addView(form);isFillViewport=false;overScrollMode=View.OVER_SCROLL_NEVER;contentDescription=if(tag=="review-page")"活動資訊預覽" else title+"內容" }
         root.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
-        val footer=LinearLayout(activity).apply { orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(12),dp(20),dp(10));setBackgroundColor(cream);contentDescription="草稿確認操作" }
-        val actions=row().apply { isBaselineAligned=false }
-        actions.addView(skip,LinearLayout.LayoutParams(0,dp(52),.44f).apply { marginEnd=dp(10) })
-        actions.addView(confirm,LinearLayout.LayoutParams(0,dp(52),.56f))
-        footer.addView(actions)
-        footer.addView(text("加入後仍可隨時修改",12).apply { gravity=Gravity.CENTER;setTextColor(muted);setPadding(0,dp(8),0,0) })
-        root.addView(footer)
+        if(actions.isNotEmpty()) {
+            val footer=LinearLayout(activity).apply { orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(12),dp(20),dp(10));setBackgroundColor(cream);contentDescription=if(tag=="review-page")"草稿確認操作" else "頁面操作" }
+            val strip=row()
+            actions.forEachIndexed { i,action -> strip.addView(action,LinearLayout.LayoutParams(0,dp(52),if(actions.size==2 && i==0).44f else if(actions.size==2).56f else 1f).apply { if(i<actions.lastIndex)marginEnd=dp(10) }) }
+            footer.addView(strip)
+            if(footerHint.isNotBlank())footer.addView(text(footerHint,12).apply { gravity=Gravity.CENTER;setTextColor(muted);setPadding(0,dp(8),0,0) })
+            root.addView(footer)
+        }
         dialog.setContentView(root);dialog.setCanceledOnTouchOutside(false)
         dialog.window?.let { window ->
-            WindowCompat.setDecorFitsSystemWindows(window,false)
+            WindowCompat.setDecorFitsSystemWindows(window,false);window.setWindowAnimations(0)
             window.statusBarColor=cream;window.navigationBarColor=cream
             WindowCompat.getInsetsController(window,root).apply { isAppearanceLightStatusBars=true;isAppearanceLightNavigationBars=true }
             window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
         }
         ViewCompat.setOnApplyWindowInsetsListener(root) { view,insets ->
             val bars=insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(bars.left,bars.top,bars.right,bars.bottom);insets
+            val keyboard=insets.getInsets(WindowInsetsCompat.Type.ime())
+            view.setPadding(bars.left,bars.top,bars.right,maxOf(bars.bottom,keyboard.bottom));insets
         }
         dialog.show();dialog.window?.setLayout(-1,-1);ViewCompat.requestApplyInsets(root)
         return dialog
     }
+
+    private fun reviewPage(title:String,progress:String,form:LinearLayout,confirm:Button,skip:Button,onBack:()->Unit)=
+        contentPage(title,progress,form,listOf(skip,confirm),onBack,"review-page","加入後仍可隨時修改")
 
     private fun previewDate(raw:String):String=runCatching {
         val d=LocalDate.parse(raw)
@@ -150,7 +188,7 @@ class PlannerUi(
         TimePickerDialog(activity,{_,h,m->field.setText(String.format(java.util.Locale.ROOT,"%02d:%02d",h,m))},t.hour,t.minute,true).show()
     }
     private fun field(parent:LinearLayout,caption:String,initial:String,picker:String=""):EditText {
-        parent.add(text(caption,13,true))
+        parent.add(text(caption,13,true).apply { setPadding(dp(12),dp(7),dp(12),dp(5));setTextColor(muted) })
         val e=EditText(activity).apply {
             setText(initial);textSize=16f;setTextColor(ink);setPadding(dp(12),dp(8),dp(12),dp(8));background=bg(Color.WHITE,line)
             minHeight=dp(48);contentDescription=caption
@@ -163,13 +201,24 @@ class PlannerUi(
         return e
     }
     private fun picker(parent:LinearLayout,caption:String,options:List<String>,selected:Int,onChange:(Int)->Unit):Spinner {
-        parent.add(text(caption,13,true))
-        val spin=Spinner(activity).apply { contentDescription=caption;adapter=ArrayAdapter(activity,android.R.layout.simple_spinner_dropdown_item,options);setSelection(selected.coerceIn(options.indices)) }
+        parent.add(text(caption,13,true).apply { setPadding(dp(12),dp(7),dp(12),dp(5));setTextColor(muted) })
+        val spin=Spinner(activity).apply { contentDescription=caption;adapter=object:ArrayAdapter<String>(activity,android.R.layout.simple_spinner_dropdown_item,options) {
+            override fun getView(position:Int,convertView:View?,parent:ViewGroup):View = (super.getView(position,convertView,parent) as TextView).apply {
+                setPadding(0,0,0,0);gravity=Gravity.START or Gravity.CENTER_VERTICAL;includeFontPadding=false;textSize=16f;setTextColor(ink)
+            }
+            override fun getDropDownView(position:Int,convertView:View?,parent:ViewGroup):View = (super.getDropDownView(position,convertView,parent) as TextView).apply {
+                setPadding(dp(16),dp(10),dp(16),dp(10));gravity=Gravity.START or Gravity.CENTER_VERTICAL;includeFontPadding=false;textSize=16f;setTextColor(ink);minHeight=dp(48)
+            }
+        };setSelection(selected.coerceIn(options.indices)) }
         spin.onItemSelectedListener=object:AdapterView.OnItemSelectedListener {
             override fun onNothingSelected(p:AdapterView<*>?) {}
             override fun onItemSelected(p:AdapterView<*>?,v:View?,position:Int,id:Long) { onChange(position) }
         }
-        parent.add(spin,48);return spin
+        spin.gravity=Gravity.START or Gravity.CENTER_VERTICAL;spin.background=null;spin.setPadding(dp(12),0,dp(36),0)
+        val frame=FrameLayout(activity).apply { background=bg(Color.WHITE,line) }
+        frame.addView(spin,FrameLayout.LayoutParams(-1,-1))
+        frame.addView(ImageView(activity).apply { setImageDrawable(UiSymbol.of(activity,"down",ink,18));importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO },FrameLayout.LayoutParams(dp(18),dp(18),Gravity.END or Gravity.CENTER_VERTICAL).apply { marginEnd=dp(12) })
+        parent.add(frame,48);return spin
     }
     private fun normalize(seed:JSONObject):JSONObject {
         val d=JSONObject(seed.toString())
@@ -299,30 +348,36 @@ class PlannerUi(
     }
 
     private fun edit(draft:JSONObject,taskId:Int?,focusField:String?=null,done:()->Unit) {
-        val form=box();val local=JSONObject(draft.toString())
-        val title=field(form,"活動名稱",value(local,"title"))
-        val day=field(form,"活動日期",value(local,"date"),"date")
-        val from=field(form,"開始時間",value(local,"start_time"),"time")
-        val to=field(form,"結束時間",value(local,"end_time"),"time")
-        form.add(button("清除時間（未提供）") { from.setText("");to.setText("") })
-        val location=field(form,"地點",value(local,"location"))
+        val form=box().apply { setPadding(dp(20),dp(8),dp(20),dp(8)) };val local=JSONObject(draft.toString())
+        val info=box().apply { background=bg(Color.WHITE,Color.WHITE) }
+        val title=field(info,"活動名稱",value(local,"title"))
+        val day=field(info,"活動日期",value(local,"date"),"date")
+        val times=row();val left=box().apply { setPadding(0,0,dp(4),0) };val right=box().apply { setPadding(dp(4),0,0,0) }
+        val from=field(left,"開始時間",value(local,"start_time"),"time")
+        val to=field(right,"結束時間",value(local,"end_time"),"time")
+        times.addView(left,LinearLayout.LayoutParams(0,-2,1f));times.addView(right,LinearLayout.LayoutParams(0,-2,1f));info.add(times)
+        info.add(button("清除時間（未提供）") { from.setText("");to.setText("") }.apply { textSize=12f;gravity=Gravity.START or Gravity.CENTER_VERTICAL;background=UiTheme.press(activity,Color.TRANSPARENT) })
+        val location=field(info,"地點",value(local,"location"));form.add(info)
         val repeat=local.optString("activity_type")=="repeat"
         var until:EditText?=null;var count:EditText?=null;var finish:EditText?=null
         val checks=mutableListOf<CheckBox>()
+        val rules=box().apply { background=bg(Color.WHITE,Color.WHITE) };form.add(rules)
         if(repeat) {
-            form.add(text("↻ 修改重複規則",18,true))
+            rules.add(text("↻ 修改重複規則",18,true))
             val frequencies=listOf("daily","weekly","monthly")
-            val weekGroup=box();var selectedFrequency=local.optString("frequency","weekly")
-            picker(form,"重複頻率",listOf("每天","每週","每月"),frequencies.indexOf(selectedFrequency)) { pos->selectedFrequency=frequencies[pos];local.put("frequency",selectedFrequency);weekGroup.visibility=if(pos==1)View.VISIBLE else View.GONE }
-            weekGroup.add(text("重複星期（可複選）",13,true))
+            val weekGroup=box().apply { setPadding(0,0,0,0) };var selectedFrequency=local.optString("frequency","weekly")
+            picker(rules,"重複頻率",listOf("每天","每週","每月"),frequencies.indexOf(selectedFrequency)) { pos->selectedFrequency=frequencies[pos];local.put("frequency",selectedFrequency);weekGroup.visibility=if(pos==1)View.VISIBLE else View.GONE }
+            weekGroup.add(text("重複星期（可複選）",13,true).apply { setPadding(dp(12),dp(7),dp(12),dp(5));setTextColor(muted) })
             val week=row();val selected=weekdays(local)
             "一二三四五六日".forEachIndexed { i,ch->
-                val c=CheckBox(activity).apply { text=ch.toString();textSize=12f;minWidth=0;minimumWidth=0;setPadding(0,0,0,0);contentDescription="星期$ch";isChecked=selected.contains(i+1) }
-                checks.add(c);week.addView(c,LinearLayout.LayoutParams(0,dp(48),1f))
-            };weekGroup.add(week);form.add(weekGroup)
+                val c=CheckBox(activity).apply { text=ch.toString();textSize=13f;gravity=Gravity.CENTER;buttonDrawable=null;buttonTintList=null;backgroundTintList=null;stateListAnimator=null;minWidth=0;minimumWidth=0;setPadding(0,0,0,0);contentDescription="星期$ch";isChecked=selected.contains(i+1)
+                    background=UiTheme.choice(activity,android.R.attr.state_checked)
+                    setTextColor(android.content.res.ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked),intArrayOf()),intArrayOf(Color.WHITE,ink))) }
+                checks.add(c);week.addView(c,LinearLayout.LayoutParams(0,dp(48),1f).apply { if(i<6)marginEnd=dp(4) })
+            };weekGroup.add(week);rules.add(weekGroup)
             val endings=listOf("until","count","never")
-            val endingGroup=box();val untilGroup=box();val countGroup=box();var ending=local.optString("ending","until")
-            picker(form,"結束條件",listOf("指定日期","重複次數","不設定結束日期"),endings.indexOf(ending)) { pos->
+            val endingGroup=box().apply { setPadding(0,0,0,0) };val untilGroup=box().apply { setPadding(0,0,0,0) };val countGroup=box().apply { setPadding(0,0,0,0) };var ending=local.optString("ending","until")
+            picker(rules,"結束條件",listOf("指定日期","重複次數","不設定結束日期"),endings.indexOf(ending)) { pos->
                 ending=endings[pos];local.put("ending",ending)
                 untilGroup.visibility=if(pos==0)View.VISIBLE else View.GONE
                 countGroup.visibility=if(pos==1)View.VISIBLE else View.GONE
@@ -331,16 +386,16 @@ class PlannerUi(
             count=field(countGroup,"重複次數（1至366）",local.optInt("repeat_count",4).toString()).apply { inputType=InputType.TYPE_CLASS_NUMBER }
             untilGroup.visibility=if(ending=="until")View.VISIBLE else View.GONE;countGroup.visibility=if(ending=="count")View.VISIBLE else View.GONE
             endingGroup.add(untilGroup);endingGroup.add(countGroup)
-            endingGroup.add(text("持續重複會滾動產生未來一年；每月遇月底會取當月最後一天。",12).apply { setTextColor(muted) });form.add(endingGroup)
+            endingGroup.add(text("持續重複會滾動產生未來一年；每月遇月底會取當月最後一天。",12).apply { setTextColor(muted) });rules.add(endingGroup)
         } else {
-            form.add(text("單次活動",18,true))
-            finish=field(form,"結束日期（單日留白）",value(local,"end_date"),"date")
-            form.add(button("改為單日（清除結束日期）") { finish?.setText("") })
-            form.add(text("跨日活動會依日期展開成每天一筆，時間套用到每天。",12).apply { setTextColor(muted) })
+            rules.add(text("單次活動",18,true))
+            finish=field(rules,"結束日期（單日留白）",value(local,"end_date"),"date")
+            rules.add(button("改為單日（清除結束日期）") { finish?.setText("") })
+            rules.add(text("跨日活動會依日期展開成每天一筆，時間套用到每天。",12).apply { setTextColor(muted) })
         }
         if(taskId!=null && value(local,"series_id").isNotBlank())form.add(text("如要改為重複活動或調整整組，請在編輯入口選「這次及後續」。",12))
         val error=text("",13).apply { setTextColor(Color.rgb(167,55,61));visibility=View.GONE };form.add(error)
-        var dialog:AlertDialog?=null
+        var dialog:Dialog?=null
         form.add(button("完成修改",true) {
             try {
                 local.put("title",title.text.toString().trim()).put("date",day.text.toString())
@@ -399,14 +454,14 @@ class PlannerUi(
         val form=box();form.add(text("這些活動時間重疊",20,true));form.add(text("選擇優先行程。月曆只收起與它實際重疊的活動，所有資料與提醒仍保留。",14))
         val radio=RadioGroup(activity);var choice=candidates.values.firstOrNull { it.optBoolean("is_priority") }?.getInt("id") ?: 0
         candidates.forEach { (id,t)->
-            val r=RadioButton(activity).apply { this.id=View.generateViewId();tag=id;text="${if(t.optBoolean("is_priority"))"★ " else ""}${t.getString("title")}\n${t.getString("event_date")}  ${value(t,"start_time")}–${value(t,"end_time")}";textSize=15f;minHeight=dp(70);setTextColor(ink);setPadding(dp(6),dp(8),dp(6),dp(8));contentDescription="優先選擇：${t.getString("title")}" }
-            radio.addView(r);if(id==choice)radio.check(r.id)
+            val r=RadioButton(activity).apply { this.id=View.generateViewId();tag=id;text="${if(t.optBoolean("is_priority"))"★ " else ""}${t.getString("title")}\n${t.getString("event_date")}  ${value(t,"start_time")}–${value(t,"end_time")}";textSize=15f;minHeight=dp(84);setTextColor(ink);buttonTintList=android.content.res.ColorStateList.valueOf(accent);setPadding(dp(12),dp(12),dp(10),dp(12));background=UiTheme.choice(activity,android.R.attr.state_checked,Color.rgb(255,229,220));contentDescription="優先選擇：${t.getString("title")}" }
+            radio.addView(r,RadioGroup.LayoutParams(-1,-2).apply { bottomMargin=dp(8) });if(id==choice)radio.check(r.id)
         }
         val applyFuture=CheckBox(activity).apply { text="套用到這次及後續的同組重複活動";textSize=13f;setTextColor(ink);minHeight=dp(48);isEnabled=choice>0 && candidates[choice]?.isNull("series_id")==false }
         val defer=RadioButton(activity).apply { id=View.generateViewId();tag=0;text="暫不決定（顯示全部）";minHeight=dp(52);setTextColor(ink) };radio.addView(defer)
         if(choice==0)radio.check(defer.id)
         radio.setOnCheckedChangeListener { group,id->choice=(group.findViewById<RadioButton>(id)?.tag as? Int) ?: 0;applyFuture.isEnabled=choice>0 && candidates[choice]?.isNull("series_id")==false;if(!applyFuture.isEnabled)applyFuture.isChecked=false }
-        form.add(radio);if(candidates.values.any { !it.isNull("series_id") })form.add(applyFuture);var dialog:AlertDialog?=null
+        form.add(radio);if(candidates.values.any { !it.isNull("series_id") })form.add(applyFuture);var dialog:Dialog?=null
         form.add(button("確認優先行程",true) {
             try { if(choice==0)call("clear_priority",selected.getInt("id")) else { call("set_priority",choice,if(applyFuture.isChecked)"future" else "one");if(applyFuture.isChecked)priorityBatchApplied=true }
                 dialog?.dismiss();changed();done()
@@ -417,13 +472,15 @@ class PlannerUi(
 
     fun details(seed:JSONObject) {
         val task=runCatching { loadTask(seed.getInt("id")) }.getOrElse { toast("活動已不存在");return }
-        val form=box();val id=task.getInt("id");var dialog:AlertDialog?=null
-        form.add(text((if(task.optBoolean("is_priority"))"★ " else "")+task.getString("title"),22,true))
-        form.add(text("▦ ${task.getString("event_date")}"))
-        form.add(text("◷ "+listOf(value(task,"start_time"),value(task,"end_time")).filter { it.isNotBlank() }.joinToString("–").ifEmpty { "未提供時間" }))
-        form.add(text("⌖ ${value(task,"location").ifEmpty { "地點未提供" }}"))
-        form.add(text("分類：${task.optString("category","個人活動")}",14))
-        if(task.optJSONObject("recurrence")!=null)form.add(text("↻ "+summary(normalize(task)),14,true))
+        val form=box().apply { setPadding(dp(20),dp(8),dp(20),dp(8)) };val id=task.getInt("id");var dialog:Dialog?=null
+        val card=box().apply { background=bg(Color.WHITE,Color.WHITE) }
+        card.add(text((if(task.optBoolean("is_priority"))"★ " else "")+task.getString("title"),22,true))
+        card.add(text("▦ 加入行事曆：${task.optString("category","個人活動")}",14,true))
+        reviewDivider(card);reviewInfo(card,"calendar",previewDate(task.getString("event_date")))
+        reviewDivider(card);reviewInfo(card,"clock",listOf(value(task,"start_time"),value(task,"end_time")).filter { it.isNotBlank() }.joinToString("–").ifEmpty { "未提供時間" })
+        reviewDivider(card);reviewInfo(card,"pin",value(task,"location").ifEmpty { "地點未提供" })
+        if(task.optJSONObject("recurrence")!=null) { reviewDivider(card);reviewInfo(card,"repeat",summary(normalize(task))) }
+        form.add(card)
         val conflicts=task.optJSONArray("conflicts") ?: JSONArray()
         if(conflicts.length()>0) {
             val panel=box().apply { background=bg(Color.rgb(255,232,225)) }
@@ -435,12 +492,12 @@ class PlannerUi(
             panel.add(button("★ 選擇／更改優先") { dialog?.dismiss();choosePriority(task) { details(task) } });form.add(panel)
         }
         if(task.optInt("uncertain_count")>0)form.add(text("ⓘ 同日另有時間未完整的活動，請自行核對。",13))
-        form.add(button("✎ 編輯活動") { dialog?.dismiss();editTask(task) })
         form.add(button("♧ 設定提醒") { dialog?.dismiss();remind(task) })
+        form.add(button("刪除活動") { dialog?.dismiss();delete(task) }.apply { setTextColor(Color.rgb(176,61,64));compoundDrawables.filterNotNull().forEach { it.setTint(Color.rgb(176,61,64)) } })
+        form.add(button("✎ 編輯活動") { dialog?.dismiss();editTask(task) })
         form.add(button("✓ "+if(task.optInt("completed")==1)"移回待辦" else "標記完成",true) {
             try { val r=Core.objectCall(activity,"set_completed",id,if(task.optInt("completed")==1)0 else 1);ReminderScheduler.cancel(activity,r);changed();dialog?.dismiss();toast("已更新完成狀態") } catch(e:Exception) { failure(e) }
         })
-        form.add(button("刪除活動") { dialog?.dismiss();delete(task) })
         dialog=sheet("活動詳情",form)
     }
 

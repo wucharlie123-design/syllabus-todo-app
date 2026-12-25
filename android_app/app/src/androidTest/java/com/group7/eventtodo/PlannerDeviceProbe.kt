@@ -22,7 +22,8 @@ class PlannerDeviceProbe:Instrumentation() {
     private val checks=JSONObject()
     private lateinit var output:File
     private var cleanupOnly=false
-    override fun onCreate(arguments:Bundle?) { super.onCreate(arguments);cleanupOnly=arguments?.getString("mode")=="cleanup";start() }
+    private var visualOnly=false
+    override fun onCreate(arguments:Bundle?) { super.onCreate(arguments);cleanupOnly=arguments?.getString("mode")=="cleanup";visualOnly=arguments?.getString("mode")=="visual";start() }
     private fun roots():List<View> = WindowInspector.getGlobalWindowViews().reversed()
     private fun allViews():List<View> {
         val result=mutableListOf<View>()
@@ -103,6 +104,10 @@ class PlannerDeviceProbe:Instrumentation() {
             output=File(targetContext.filesDir,"planner-ui-acceptance").apply { mkdirs() }
             val activity=startActivitySync(Intent(targetContext,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
             waitForIdleSync();SystemClock.sleep(800)
+            if(visualOnly) {
+                val count=VisualPolishChecks(this,activity).run()
+                finish(Activity.RESULT_OK,Bundle().apply { putString("result","Visual polish checks passed: $count") });return
+            }
             // Remove only leftovers from this explicitly named QA scenario.
             rows().forEach { ReminderScheduler.cancel(targetContext,Core.objectCall(targetContext,"delete_task",it.getInt("id"))) }
             if(cleanupOnly) {
