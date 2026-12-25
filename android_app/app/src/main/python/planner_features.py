@@ -365,6 +365,92 @@ def _command_time(text):
     return times,spans
 
 
+_CREATE_COMMAND = re.compile(
+    r'^(?:(?:我想要|我想|我要|想要|想|請幫我|請|幫我|(?:可不可以|可以|能不能|能否)(?:幫我)?)\s*)?'
+    r'(?:新增|建立|添加)\s*'
+)
+_OPTIONAL_EMPTY = re.compile(r'^(?:先)?(?:不指定(?:時間|地點)?|不填(?:時間|地點)?|略過|跳過|不用|沒有(?:地點|時間)?|(?:還)?不知道|(?:還)?不確定|未定|地點未定|時間未定)[。.!！]?$')
+
+
+def _create_body(text):
+    """Recognize an explicit create request, including polite/natural lead-ins."""
+    match = _CREATE_COMMAND.match(text)
+    if not match:
+        return None
+    body = text[match.end():].strip(' \t，,。:：?？')
+    generic = r'(?:一[個項筆](?:新(?:的)?)?|新(?:的)?)?(?:活動|行程|待辦)'
+    if re.fullmatch(generic + r'(?:可以嗎|好嗎|嗎)?', body):
+        return ''
+    body = re.sub('^'+generic + r'(?=$|[，,：:\s]|今天|明天|後天|大後天|(?:下|本|這)?(?:週|周|星期)|[0-9])', '', body, count=1)
+    return body.lstrip(' \t，,：:')
+
+
+def _create_parts(body, today):
+    day, last, day_spans = _parse_day(body, today)
+    clock, clock_spans = _command_time(body)
+    cleaned = body
+    for left, right in sorted(day_spans + clock_spans, reverse=True):
+        cleaned = cleaned[:left] + ' ' + cleaned[right:]
+    location = ''
+    loc = re.search(r'(?:地點(?:是|為)?[:：]?|在)(.+)$', cleaned)
+    if loc:
+        location = loc.group(1).strip(); cleaned = cleaned[:loc.start()]
+    title = cleaned.strip(' \t，,。到至~-–')
+    title = re.sub(r'^(?:活動名稱(?:是|為|叫)?|名稱(?:是|為)?|(?:活動)?叫(?:做)?|名字(?:是|叫)?)[:：\s]*', '', title).strip()
+    return dict(title=title, date=day.isoformat() if day and day == last else '',
+                start_time=clock[0] if clock else '', end_time=clock[1] if len(clock)>1 else '',
+                location=location), bool(day and day != last)
+
+
+def _guided_question(state):
+    draft = state['draft']; answered = state['answered']
+    for field, question in (
+        ('title', '可以，活動名稱是什麼？也可以一次告訴我日期、時間與地點。'),
+        ('date', '想安排在哪一天？例如「明天」或「2027/4/23」。'),
+        ('time', '活動在幾點？可以說「下午3點到5點」，或「不指定時間」。'),
+        ('location', '活動在哪裡？也可以說「不填地點」。'),
+    ):
+        if (field in ('title', 'date') and not draft.get(field)) or (field not in ('title', 'date') and field not in answered):
+            state['awaiting'] = field
+            return question + '\n目前只在整理資料，尚未儲存。', 'clarify'
+    state['awaiting'] = ''
+    return '資訊整理好了，請核對下方草稿；按「確認加入」才會儲存。', 'draft'
+
+
+def _guided_reply(state, text, today):
+    """Fill explicit details only; optional skips never invent a time or location."""
+    draft = state['draft']; waiting = state.get('awaiting', 'title')
+    if _OPTIONAL_EMPTY.fullmatch(text):
+        if waiting in ('title', 'date'):
+            return ('活動名稱和日期需要確認，才能建立行程。\n' + _guided_question(state)[0], 'clarify')
+        draft['start_time' if waiting == 'time' else 'location'] = ''
+        if waiting == 'time': draft['end_time'] = ''
+        state['answered'] = sorted(set(state['answered']) | {waiting})
+        return _guided_question(state)
+    if text in ('好', '好的', '可以', '嗯', '對', '確認', '儲存', '加入'):
+        return _guided_question(state)
+    if waiting == 'location':
+        location = re.sub(r'^(?:地點(?:是|為)?[:：]?|在)\s*', '', text).strip()
+        if not location: return _guided_question(state)
+        draft['location'] = location
+        state['answered'] = sorted(set(state['answered']) | {'location'})
+        return _guided_question(state)
+    if re.search(r'每週|每周|每天|每月', text):
+        return '重複活動請在草稿確認頁切換「重複活動」，設定星期與結束條件。\n' + _guided_question(state)[0], 'clarify'
+    parts, range_only = _create_parts(text, today)
+    for key in ('date', 'start_time', 'end_time', 'location'):
+        if parts[key]: draft[key] = parts[key]
+    answered = set(state['answered'])
+    if parts['start_time']: answered.add('time')
+    if parts['location']: answered.add('location')
+    if waiting == 'title' and parts['title']:
+        draft['title'] = parts['title']
+    state['answered'] = sorted(answered)
+    message, kind = _guided_question(state)
+    if range_only: message = '請指定確切哪一天，不能只提供整週。\n' + message
+    return message, kind
+
+
 def assistant(path, text, session_id='', reference_date=''):
     text=unicodedata.normalize('NFKC',str(text)).strip()[:2000]
     today=date.fromisoformat(reference_date) if reference_date else date.today()
@@ -378,7 +464,7 @@ def assistant(path, text, session_id='', reference_date=''):
         with core()._db(path) as conn:
             conn.execute('INSERT OR REPLACE INTO assistant_sessions VALUES(?,?)',(sid,json.dumps(state,ensure_ascii=False)))
         return core()._json(response)
-    if text in ('取消','重新開始'):
+    if text in ('取消','重新開始','取消新增','取消這次操作','先不要','不要了','先不用','算了'):
         state={};return finish('已取消，沒有變更任何活動。')
     if text == '確認刪除':
         if state.get('kind')!='delete':return finish('目前沒有待確認的刪除操作。')
@@ -392,13 +478,23 @@ def assistant(path, text, session_id='', reference_date=''):
         state={};return finish('已刪除活動，10分鐘內可復原；原提醒需重新設定。',kind='deleted',**result)
     if state.get('kind') == 'delete':
         state = {}
+    create_body = _create_body(text)
+    new_command = bool(re.match(r'^(?:我想|我要|請|幫我)?(?:刪除|查詢|查看|查一下)', text) or re.search(r'有什麼行程|有哪些待辦|有哪些行程|有空嗎|查看撞期', text))
+    if state.get('kind') == 'create' and state.get('mode') == 'guided':
+        if create_body is None and not new_command:
+            try:
+                message, kind = _guided_reply(state, text, today)
+            except ValueError:
+                return finish('日期或時間無法確認，請再說明一次，例如「明天下午3點」。尚未儲存。', kind='clarify')
+            return finish(message, kind=kind, draft=state['draft'])
+        state = {}
     try:
         start,end,spans=_parse_day(text,today)
         times,time_spans=_command_time(text)
     except ValueError as error:
         return finish('日期或時間無法確認：'+str(error))
     tasks=json.loads(list_tasks(path))
-    if state.get('kind')=='create' and not re.match(r'^(新增|建立|刪除|查詢|查看|取消)',text) and not re.search(r'行程|安排|有空|撞期',text):
+    if state.get('kind')=='create' and create_body is None and not re.match(r'^(新增|建立|刪除|查詢|查看|取消)',text) and not re.search(r'行程|安排|有空|撞期',text):
         draft=state['draft']
         if start:draft['date']=start.isoformat()
         if times:draft['start_time']=times[0]
@@ -408,8 +504,22 @@ def assistant(path, text, session_id='', reference_date=''):
             return finish('請補充日期或時間，或點「編輯草稿」修改其他欄位。',kind='draft',draft=draft)
         state={'kind':'create','draft':draft}
         return finish('請確認活動資訊，尚未儲存。',kind='draft',draft=draft)
-    if re.match(r'^(新增|建立|幫我新增|幫我建立)',text):
-        body=re.sub(r'^(?:幫我)?(?:新增|建立)(?:活動)?\s*','',text)
+    if create_body is not None:
+        body = create_body
+        if not body:
+            draft=dict(title='',date='',start_time='',end_time='',location='',activity_type='single',category='個人活動',source_text=text)
+            state={'kind':'create','mode':'guided','draft':draft,'answered':[]}
+            message, kind = _guided_question(state)
+            return finish(message, kind=kind, draft=draft)
+        if not text.startswith(('新增','建立','添加')) and not re.search(r'每週|每周|每天|每月', body):
+            parts, range_only = _create_parts(body, today)
+            draft=dict(parts,activity_type='single',category='個人活動',source_text=text)
+            state={'kind':'create','mode':'guided','draft':draft,'answered':[]}
+            if parts['start_time']: state['answered'].append('time')
+            if parts['location']: state['answered'].append('location')
+            message, kind = _guided_question(state)
+            if range_only: message = '請指定確切哪一天，不能只提供整週。\n' + message
+            return finish(message,kind=kind,draft=draft)
         try:
             day,_,day_spans=_parse_day(body,today);clock,clock_spans=_command_time(body)
         except ValueError:return finish('日期或時間無法確認，請重試或手動新增。')

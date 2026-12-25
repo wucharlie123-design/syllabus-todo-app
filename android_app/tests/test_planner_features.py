@@ -103,4 +103,53 @@ class Features(unittest.TestCase):
   with self.assertRaises(ValueError):self.save(activity_type='repeat',frequency='weekly',weekdays=[],ending='count',repeat_count=3)
   self.assertEqual(self.rows(),[])
 
+ def test_guided_generic_create_asks_instead_of_querying(self):
+  for phrase in ('我想新增一個活動','我想要新增新的活動','我要建立一個行程','請幫我新增活動','可以幫我新增活動嗎','想新增一個活動','新增'):
+   with self.subTest(phrase=phrase):
+    r=self.ask(phrase,phrase);self.assertEqual(r['kind'],'clarify');self.assertIn('活動名稱',r['message']);self.assertEqual(r['draft']['title'],'')
+  self.assertEqual(self.rows(),[])
+ def test_guided_interview_collects_details_before_draft(self):
+  self.ask('我想新增一個活動');r=self.ask('讀書會');self.assertEqual(r['kind'],'clarify');self.assertIn('哪一天',r['message'])
+  r=self.ask('明天');self.assertIn('幾點',r['message']);self.assertEqual(r['draft']['date'],'2027-04-23')
+  r=self.ask('下午三點到五點');self.assertIn('在哪裡',r['message']);self.assertEqual(r['kind'],'clarify')
+  r=self.ask('地點是圖書館');self.assertEqual(r['kind'],'draft');self.assertEqual(r['draft']['title'],'讀書會');self.assertEqual(r['draft']['start_time'],'15:00');self.assertEqual(r['draft']['end_time'],'17:00');self.assertEqual(r['draft']['location'],'圖書館');self.assertEqual(self.rows(),[])
+ def test_guided_optional_details_can_be_omitted(self):
+  self.ask('我想新增一個活動');self.ask('讀書會');self.ask('明天');self.ask('不指定時間');r=self.ask('不填地點')
+  self.assertEqual(r['kind'],'draft');self.assertEqual([r['draft'][k] for k in ('start_time','end_time','location')],['','','']);self.assertEqual(self.rows(),[])
+ def test_guided_all_details_in_one_reply(self):
+  self.ask('我想新增一個活動');r=self.ask('明天下午三點讀書會在圖書館')
+  self.assertEqual(r['kind'],'draft');self.assertEqual(r['draft']['title'],'讀書會');self.assertEqual(r['draft']['date'],'2027-04-23');self.assertEqual(r['draft']['location'],'圖書館');self.assertEqual(self.rows(),[])
+ def test_guided_acknowledgement_not_used_as_activity_name(self):
+  self.ask('我想新增一個活動');r=self.ask('好的');self.assertEqual(r['kind'],'clarify');self.assertEqual(r['draft']['title'],'')
+  r=self.ask('不指定時間');self.assertEqual(r['kind'],'clarify');self.assertEqual(r['draft']['title'],'');self.assertIn('名稱和日期',r['message'])
+ def test_guided_title_with_activity_words_is_not_a_query(self):
+  self.ask('我想新增一個活動');r=self.ask('行程規劃討論');self.assertEqual(r['draft']['title'],'行程規劃討論');self.assertIn('哪一天',r['message'])
+ def test_guided_cancel_discards_pending_details(self):
+  self.ask('我想新增一個活動');self.ask('讀書會');self.ask('取消');r=self.ask('明天有什麼行程');self.assertEqual(r['kind'],'tasks');self.assertEqual(self.rows(),[])
+ def test_guided_query_interrupt_clears_pending_create(self):
+  self.ask('我想新增一個活動');self.ask('讀書會');r=self.ask('明天有什麼行程');self.assertEqual(r['kind'],'tasks')
+  r=self.ask('下午三點');self.assertNotEqual(r['kind'],'draft');self.assertEqual(self.rows(),[])
+ def test_guided_invalid_date_can_be_corrected(self):
+  self.ask('我想新增一個活動');self.ask('讀書會');r=self.ask('2027/2/30');self.assertIn('無法確認',r['message'])
+  r=self.ask('明天');self.assertEqual(r['draft']['date'],'2027-04-23');self.assertIn('幾點',r['message']);self.assertEqual(self.rows(),[])
+ def test_guided_week_range_does_not_invent_a_day(self):
+  self.ask('我想新增一個活動');self.ask('讀書會');r=self.ask('下週');self.assertEqual(r['draft']['date'],'');self.assertIn('確切哪一天',r['message'])
+ def test_guided_delete_interrupt_still_requires_confirmation(self):
+  self.save('讀書會');self.ask('我想新增一個活動');r=self.ask('刪除明天的讀書會');self.assertEqual(r['kind'],'delete');self.assertEqual(len(self.rows()),1)
+ def test_natural_complete_create_retains_fast_draft_flow(self):
+  r=self.ask('我想新增明天下午三點讀書會在圖書館');self.assertEqual(r['kind'],'draft');self.assertEqual(r['draft']['title'],'讀書會');self.assertEqual(r['draft']['location'],'圖書館');self.assertEqual(self.rows(),[])
+
+ def test_natural_partial_details_continue_interview(self):
+  r=self.ask('我想新增讀書會');self.assertEqual(r['kind'],'clarify');self.assertEqual(r['draft']['title'],'讀書會');self.assertIn('哪一天',r['message'])
+  r=self.ask('明天下午三點');self.assertEqual(r['kind'],'clarify');self.assertIn('在哪裡',r['message'])
+  r=self.ask('圖書館');self.assertEqual(r['kind'],'draft');self.assertEqual(r['draft']['location'],'圖書館');self.assertEqual(self.rows(),[])
+ def test_natural_cancel_does_not_become_a_title(self):
+  self.ask('我想新增一個活動');self.ask('先不要');r=self.ask('明天有什麼行程');self.assertEqual(r['kind'],'tasks');self.assertEqual(self.rows(),[])
+
+ def test_guided_location_numbers_do_not_change_event_date(self):
+  for place in ('7/11便利商店','2/30主題展館'):
+   with self.subTest(place=place):
+    self.ask('我想新增一個活動');self.ask('讀書會');self.ask('明天');self.ask('下午三點');r=self.ask(place)
+    self.assertEqual(r['kind'],'draft');self.assertEqual(r['draft']['location'],place);self.assertEqual(r['draft']['date'],'2027-04-23')
+
 if __name__=='__main__':unittest.main()

@@ -522,7 +522,7 @@ class PlannerUi(
             if(kind=="delete")transcript.add(button("確認刪除",true) {
                 try { val r=call("assistant","確認刪除",assistantSession,LocalDate.now().toString());ReminderScheduler.cancel(activity,r);changed();chatHistory.add(false to r.getString("message"));latestChat=r;render(r) } catch(e:Exception) { failure(e) }
             })
-            if(kind in listOf("draft","delete","choose_delete"))transcript.add(button("取消這次操作") { sendCommand("取消") })
+            if(kind in listOf("clarify","draft","delete","choose_delete"))transcript.add(button("取消這次操作") { sendCommand("取消") })
             if(kind=="deleted" && response.has("undo_token"))transcript.add(button("復原刪除") {
                 try { call("undo_delete",response.getString("undo_token"));changed();latestChat=null;chatHistory.add(false to "活動已復原；提醒需重新設定。");render(null) } catch(e:Exception) { failure(e) }
             })
